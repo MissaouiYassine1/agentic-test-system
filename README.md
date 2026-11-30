@@ -1,1 +1,17 @@
-# AI-assisted system for API testing
+# ai-test : tests de sécurité d'API assistés par IA
+
+Projet universitaire (3e année Génie Informatique), Sujet 6 : un agent IA
+génère et exécute des attaques contre une API volontairement vulnérable
+(OWASP Juice Shop), puis ses résultats sont comparés à ceux d'un scanner
+classique (OWASP ZAP).
+
+> ⚠️ Toutes les attaques visent **uniquement** une cible locale prévue à cet
+> effet. Voir `docs/scope.md`.
+
+## Statut
+
+🚧 En construction (réalisé pas à pas, voir l'historique des commits).
+
+## Reproduire la démonstration
+
+À compléter au fil du projet (objectif : quelques commandes depuis zéro).
