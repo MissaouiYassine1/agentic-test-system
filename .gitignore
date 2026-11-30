@@ -1,5 +1,23 @@
-.env
+# --- Environnement Python ---
 .venv/
+venv/
 __pycache__/
-reports/
-*.log
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Secrets : ne JAMAIS committer ---
+.env
+.env.*
+!.env.example
+
+# --- Sorties brutes d'exécution (régénérables) ---
+runs/
+
+# --- Éditeur / OS ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
