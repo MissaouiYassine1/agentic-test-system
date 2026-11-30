@@ -12,6 +12,18 @@ classique (OWASP ZAP).
 
 🚧 En construction (réalisé pas à pas, voir l'historique des commits).
 
+## Prérequis
+
+- Git, Docker, Python (version testée : voir `python --version` ci-dessous)
+
+## Installation
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
 ## Reproduire la démonstration
 
 À compléter au fil du projet (objectif : quelques commandes depuis zéro).
