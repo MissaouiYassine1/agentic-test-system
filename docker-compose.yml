@@ -7,3 +7,13 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: "no"
+  zap:
+    # image figée par digest (tag "stable" au 2026-11-30) : coller votre digest
+    image: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    profiles: ["scan"]
+    depends_on:
+      - juice-shop
+    volumes:
+      - ./runs/zap:/zap/wrk:rw
+    security_opt:
+      - no-new-privileges:true
