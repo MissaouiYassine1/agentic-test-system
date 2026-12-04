@@ -15,3 +15,9 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: nécessite la cible Juice Shop lancée (docker compose up -d)",
+]
