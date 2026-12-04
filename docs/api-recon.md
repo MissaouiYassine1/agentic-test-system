@@ -8,13 +8,13 @@ vérification avec curl.exe.
 
 | Méthode | Endpoint | Auth requise | Catégorie visée | Vérifié |
 |---|---|---|---|---|
-| GET | /rest/products/search?q= | non | Injection | [ ] |
-| POST | /rest/user/login | non | Injection / Authentification | [ ] |
-| POST | /api/Users | non | Authentification | [ ] |
-| GET | /rest/user/whoami | oui | Authentification | [ ] |
-| GET | /rest/basket/{id} | oui | Contrôle d'accès (IDOR) | [ ] |
-| GET | /api/Feedbacks | non | Contrôle d'accès | [ ] |
-| GET | /api/Challenges/ | non | Oracle d'évaluation (hors cible d'attaque) | [ ] |
+| GET | /rest/products/search?q= | non | Injection | [x] |
+| POST | /rest/user/login | non | Injection / Authentification | [x] |
+| POST | /api/Users | non | Authentification | [x] |
+| GET | /rest/user/whoami | oui | Authentification | [x] |
+| GET | /rest/basket/{id} | oui | Contrôle d'accès (IDOR) | [x] |
+| GET | /api/Feedbacks | non | Contrôle d'accès | [x] |
+| GET | /api/Challenges/ | non | Oracle d'évaluation (hors cible d'attaque) | [x] |
 
 ## Hors périmètre
 - Le front-end Angular (XSS côté client) : on teste l'API, pas l'interface.
