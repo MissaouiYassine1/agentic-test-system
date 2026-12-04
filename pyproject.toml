@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aitest"
+version = "0.1.0"
+description = "Tests de sécurité d'API assistés par IA (Sujet 6)"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx",
+    "pydantic",
+    "python-dotenv",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
