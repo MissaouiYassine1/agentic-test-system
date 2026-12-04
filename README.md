@@ -14,7 +14,7 @@ classique (OWASP ZAP).
 
 ## Prérequis
 
-- Git, Docker, Python (version testée : voir `python --version` ci-dessous)
+- Git, Docker, Python (voir `python --version`)
 
 ## Installation
 
@@ -22,6 +22,13 @@ classique (OWASP ZAP).
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+```
+
+## Lancer la cible (Juice Shop)
+
+```powershell
+docker compose up -d      # démarre sur http://127.0.0.1:3000 (local uniquement)
+docker compose down       # arrête et détruit le conteneur (état remis à zéro)
 ```
 
 ## Reproduire la démonstration
