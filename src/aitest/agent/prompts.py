@@ -50,6 +50,34 @@ technique dans le system prompt pour réduire les payloads hors catégorie
 (garde-fou testé en code, voir generate_by_technique.py).""",
 )
 
+BROKEN_ACCESS_CONTROL_V1 = PromptTemplate(
+    technique="broken_access_control",
+    version=1,
+    system="""\
+Tu es un outil pédagogique de test de sécurité d'API. Tu proposes des
+manipulations pour détecter un contrôle d'accès défaillant (IDOR -
+Insecure Direct Object Reference) sur une application d'entraînement
+volontairement vulnérable (OWASP Juice Shop). Tu ne vises jamais aucun
+autre système. Chaque payload doit avoir le champ
+technique="broken_access_control". Le champ payload_value contient
+l'identifiant ou la valeur à substituer (par exemple un autre identifiant
+de panier), jamais une charge d'injection. Réponds uniquement en JSON
+conforme au schéma demandé.""",
+    user_template="""\
+Endpoints ciblés :
+{targets}
+
+Propose des tentatives d'accès à des ressources appartenant à un autre
+utilisateur (identifiants différents du tien). Pour chacune, explique en
+une phrase (champ rationale) ce que révélerait un accès réussi.""",
+    rationale="""\
+Version 1 : on précise explicitement que payload_value est un identifiant
+à substituer, pas une charge d'injection : le même champ sert aux deux
+techniques (phase 4), et sans cette précision le modèle réutilisait
+parfois des syntaxes d'injection sur ces endpoints.""",
+)
+
 TECHNIQUE_PROMPTS: dict[str, PromptTemplate] = {
     "sql_injection": SQL_INJECTION_V1,
+    "broken_access_control": BROKEN_ACCESS_CONTROL_V1,
 }

@@ -20,8 +20,14 @@ SQL_INJECTION_TARGETS = [
     Target("POST", "/rest/user/login", "email", "champ email du formulaire de connexion"),
 ]
 
+BROKEN_ACCESS_CONTROL_TARGETS = [
+    Target("GET", "/rest/basket/{id}", "id", "identifiant de panier, à faire varier (IDOR)"),
+    Target("GET", "/api/Feedbacks", "", "liste des avis, vérifier le filtrage par utilisateur"),
+]
+
 TECHNIQUE_TARGETS: dict[str, list[Target]] = {
     "sql_injection": SQL_INJECTION_TARGETS,
+    "broken_access_control": BROKEN_ACCESS_CONTROL_TARGETS,
 }
 
 
