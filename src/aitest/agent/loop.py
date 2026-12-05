@@ -1,8 +1,11 @@
-"""Boucle agentique : observer -> planifier -> agir, technique par technique.
+"""Boucle agentique : observer -> planifier -> agir, avec jugement et budget.
 
-planifier : générer un AttackPlan via le LLM (phase 5)
-agir      : exécuter chaque payload contre la cible (phase 6)
-observer  : collecter la réponse (le jugement arrive en 7.2, le budget en 7.3)
+planifier : générer un AttackPlan via le LLM (une étape budgétée)
+agir      : exécuter un payload contre la cible (une étape budgétée)
+observer  : juger si la réponse prouve une vulnérabilité (aitest.agent.judge)
+
+Observation est importé depuis judge.py, pas défini ici, pour éviter un
+import circulaire (voir la note en tête de judge.py).
 """
 
 import os
@@ -11,18 +14,21 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
+from aitest.agent.budget import Budget, BudgetExceeded
 from aitest.agent.generate_by_technique import generate_for_technique
+from aitest.agent.judge import Observation, judge
 from aitest.agent.schema import AttackPayload, AttackPlan
-from aitest.executor.execute import Executor, ExecutionResult
+from aitest.executor.execute import Executor
 from aitest.executor.recorded import RecordedExecutor
+from aitest.findings import Finding
 
 load_dotenv()
 
 
 @dataclass(frozen=True)
-class Observation:
-    payload: AttackPayload
-    result: ExecutionResult
+class StepResult:
+    observation: Observation
+    finding: Finding | None
 
 
 def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict]:
@@ -42,27 +48,53 @@ def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict
 
 
 class Agent:
-    def __init__(self, run_id: str, executor=None) -> None:
+    def __init__(self, run_id: str, executor=None, budget: Budget | None = None) -> None:
         self._run_id = run_id
         self._base_url = os.getenv("TARGET_BASE_URL", "http://127.0.0.1:3000")
         self._executor = executor or RecordedExecutor(Executor(), run_id=run_id)
+        self._budget = budget or Budget.from_env(run_id=run_id)
 
     def plan(self, technique: str) -> AttackPlan:
-        """Planifier : demande au LLM un lot de payloads pour une technique."""
-        return generate_for_technique(technique, run_id=self._run_id)
+        """Planifier : demande au LLM un lot de payloads. Une étape budgétée."""
+        self._budget.check_before_step()
+        plan = generate_for_technique(technique, run_id=self._run_id)
+        self._budget.record_step()
+        return plan
 
-    def act(self, payload: AttackPayload) -> Observation:
-        """Agir : envoie le payload à la cible, via l'exécuteur sécurisé."""
+    def act(self, payload: AttackPayload) -> StepResult:
+        """Agir puis observer. Une étape budgétée."""
+        self._budget.check_before_step()
         method, url, kwargs = build_request(payload, self._base_url)
         result = self._executor.execute(
             method, url, technique=payload.technique, rationale=payload.rationale, **kwargs
         )
-        return Observation(payload=payload, result=result)
+        self._budget.record_step()
 
-    def run_technique(self, technique: str) -> list[Observation]:
-        """Une itération complète : planifier puis agir sur chaque payload."""
+        observation = Observation(payload=payload, result=result)
+        return StepResult(observation=observation, finding=judge(observation))
+
+    def run_technique(self, technique: str) -> list[StepResult]:
+        """Une itération complète (debug/manuel) : lève BudgetExceeded telle
+        quelle si le budget s'épuise en cours de route. Pour un run complet
+        qui préserve les résultats partiels, voir run()."""
         plan = self.plan(technique)
         return [self.act(payload) for payload in plan.payloads]
+
+    def run(self, techniques: list[str]) -> tuple[list[StepResult], bool]:
+        """Boucle complète sur plusieurs techniques. Retourne les résultats
+        déjà obtenus et un drapeau d'arrêt par budget épuisé."""
+        results: list[StepResult] = []
+        for technique in techniques:
+            try:
+                plan = self.plan(technique)
+            except BudgetExceeded:
+                return results, True
+            for payload in plan.payloads:
+                try:
+                    results.append(self.act(payload))
+                except BudgetExceeded:
+                    return results, True
+        return results, False
 
 
 def main(argv: list[str]) -> int:
@@ -70,8 +102,11 @@ def main(argv: list[str]) -> int:
         print("Usage : python -m aitest.agent.loop <technique>")
         return 2
     agent = Agent(run_id=f"loop_{argv[1]}")
-    for obs in agent.run_technique(argv[1]):
+    for step in agent.run_technique(argv[1]):
+        obs = step.observation
         print(f"{obs.result.status_code} {obs.result.method} {obs.result.url}")
+        if step.finding:
+            print(f"  -> finding : {step.finding.category.value} ({step.finding.severity})")
     return 0
 
 

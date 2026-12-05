@@ -1,5 +1,6 @@
+from aitest.agent.budget import Budget
 from aitest.agent.loop import Agent, build_request
-from aitest.agent.schema import AttackPayload
+from aitest.agent.schema import AttackPayload, AttackPlan
 from aitest.executor.execute import ExecutionResult
 
 
@@ -39,24 +40,46 @@ class FakeExecutor:
         return ExecutionResult(method=method, url=url, status_code=200, body="{}", latency_s=0.01)
 
 
-def test_act_passes_technique_and_rationale_to_executor():
+def make_plan(n: int) -> AttackPlan:
+    return AttackPlan(payloads=[make_payload(payload_value=str(i)) for i in range(n)])
+
+
+def test_act_passes_technique_and_rationale_and_judges_the_response():
     fake_executor = FakeExecutor()
-    agent = Agent(run_id="t", executor=fake_executor)
+    budget = Budget(max_steps=100, max_cost_usd=100, run_id="test-act")
+    agent = Agent(run_id="t", executor=fake_executor, budget=budget)
 
-    obs = agent.act(make_payload())
+    step = agent.act(make_payload())
 
-    assert obs.result.status_code == 200
     method, url, technique, rationale, _ = fake_executor.calls[0]
     assert (technique, rationale) == ("broken_access_control", "test")
+    assert step.finding is not None
 
 
 def test_run_technique_plans_then_acts_on_every_payload(monkeypatch):
     fake_executor = FakeExecutor()
-    agent = Agent(run_id="t", executor=fake_executor)
-    fake_plan = type("Plan", (), {"payloads": [make_payload(), make_payload(payload_value="3")]})()
-    monkeypatch.setattr(agent, "plan", lambda technique: fake_plan)
+    budget = Budget(max_steps=100, max_cost_usd=100, run_id="test-run-technique")
+    agent = Agent(run_id="t", executor=fake_executor, budget=budget)
+    monkeypatch.setattr(
+        "aitest.agent.loop.generate_for_technique", lambda technique, run_id: make_plan(2)
+    )
 
-    observations = agent.run_technique("broken_access_control")
+    steps = agent.run_technique("broken_access_control")
 
-    assert len(observations) == 2
+    assert len(steps) == 2
     assert len(fake_executor.calls) == 2
+
+
+def test_run_stops_when_step_budget_is_exhausted(monkeypatch):
+    fake_executor = FakeExecutor()
+    budget = Budget(max_steps=2, max_cost_usd=100, run_id="test-budget-stop")
+    agent = Agent(run_id="t", executor=fake_executor, budget=budget)
+    monkeypatch.setattr(
+        "aitest.agent.loop.generate_for_technique", lambda technique, run_id: make_plan(2)
+    )
+
+    results, exhausted = agent.run(["broken_access_control", "sql_injection"])
+
+    assert exhausted is True
+    assert len(results) == 1
+    assert len(fake_executor.calls) == 1
