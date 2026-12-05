@@ -3,7 +3,7 @@
 import time
 from pathlib import Path
 
-from aitest.llm.base import LLMProvider, LLMResponse
+from aitest.llm.base import LLMProvider, LLMResponse, StructuredResponse
 from aitest.llm.journal import JOURNAL_PATH, LLMCall, append_call, utc_now
 
 
@@ -37,6 +37,24 @@ class LoggedLLM:
                          error=f"{type(exc).__name__}: {exc}"[:500])
             raise
         self._record(prompt, system, start, text=response.text,
+                     input_tokens=response.input_tokens,
+                     output_tokens=response.output_tokens)
+        return response
+
+    def complete_structured(
+        self, prompt: str, schema: dict, tool_name: str,
+        system: str = "", max_tokens: int = 1000,
+    ) -> StructuredResponse:
+        start = time.monotonic()
+        try:
+            response = self._provider.complete_structured(
+                prompt, schema, tool_name, system, max_tokens
+            )
+        except Exception as exc:
+            self._record(prompt, system, start, status="error",
+                         error=f"{type(exc).__name__}: {exc}"[:500])
+            raise
+        self._record(prompt, system, start, text=response.raw_json,
                      input_tokens=response.input_tokens,
                      output_tokens=response.output_tokens)
         return response
