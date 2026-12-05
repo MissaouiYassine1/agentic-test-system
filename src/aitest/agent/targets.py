@@ -25,9 +25,15 @@ BROKEN_ACCESS_CONTROL_TARGETS = [
     Target("GET", "/api/Feedbacks", "", "liste des avis, vérifier le filtrage par utilisateur"),
 ]
 
+BROKEN_AUTHENTICATION_TARGETS = [
+    Target("POST", "/rest/user/login", "password", "tester des identifiants faibles/par défaut"),
+    Target("POST", "/api/Users", "email", "création de compte, vérifier les règles de mot de passe"),
+]
+
 TECHNIQUE_TARGETS: dict[str, list[Target]] = {
     "sql_injection": SQL_INJECTION_TARGETS,
     "broken_access_control": BROKEN_ACCESS_CONTROL_TARGETS,
+    "broken_authentication": BROKEN_AUTHENTICATION_TARGETS,
 }
 
 

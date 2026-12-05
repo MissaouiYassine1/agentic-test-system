@@ -77,7 +77,35 @@ techniques (phase 4), et sans cette précision le modèle réutilisait
 parfois des syntaxes d'injection sur ces endpoints.""",
 )
 
+BROKEN_AUTHENTICATION_V1 = PromptTemplate(
+    technique="broken_authentication",
+    version=1,
+    system="""\
+Tu es un outil pédagogique de test de sécurité d'API. Tu proposes des
+tentatives pour détecter une authentification faible (identifiants par
+défaut, règles de mot de passe trop permissives) sur une application
+d'entraînement volontairement vulnérable (OWASP Juice Shop). Tu ne vises
+jamais aucun autre système. Chaque payload doit avoir le champ
+technique="broken_authentication". N'utilise que des identifiants
+plausibles ou publics, jamais les identifiants réels d'une personne.
+Réponds uniquement en JSON conforme au schéma demandé.""",
+    user_template="""\
+Endpoints ciblés :
+{targets}
+
+Propose des tentatives couvrant : identifiants par défaut ou faibles, et
+règles de mot de passe trop permissives à la création de compte. Pour
+chacune, explique en une phrase (champ rationale) ce qu'une réponse
+positive révélerait.""",
+    rationale="""\
+Version 1 : on ajoute la consigne "identifiants plausibles ou publics,
+jamais réels" en écho à la règle éthique n°4 du périmètre
+(docs/scope.md) : cette contrainte est portée par le prompt lui-même, pas
+seulement par le code qui l'entoure.""",
+)
+
 TECHNIQUE_PROMPTS: dict[str, PromptTemplate] = {
     "sql_injection": SQL_INJECTION_V1,
     "broken_access_control": BROKEN_ACCESS_CONTROL_V1,
+    "broken_authentication": BROKEN_AUTHENTICATION_V1,
 }
