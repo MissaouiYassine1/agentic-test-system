@@ -1,13 +1,12 @@
-"""Génère un AttackPlan avec le LLM et le valide avec Pydantic.
+"""Génère un AttackPlan avec le LLM et le valide avec Pydantic (retry inclus).
 
 Usage :  python -m aitest.agent.generate
 """
 
 import sys
 
-from pydantic import ValidationError
-
 from aitest.agent.schema import AttackPlan
+from aitest.agent.structured import StructuredGenerationError, generate_validated
 from aitest.llm.factory import create_llm
 
 SYSTEM_PROMPT = """\
@@ -28,18 +27,11 @@ faible sur ces endpoints."""
 
 def main() -> int:
     llm = create_llm(run_id="generate")
-    response = llm.complete_structured(
-        prompt=USER_PROMPT,
-        system=SYSTEM_PROMPT,
-        schema=AttackPlan.model_json_schema(),
-        tool_name="submit_attack_plan",  # ignoré par Ollama, voir ollama_provider.py
-        max_tokens=1000,
-    )
-
     try:
-        plan = AttackPlan.model_validate_json(response.raw_json)
-    except ValidationError as exc:
-        print("Sortie INVALIDE :")
+        plan = generate_validated(
+            llm, AttackPlan, USER_PROMPT, SYSTEM_PROMPT, "submit_attack_plan",
+        )
+    except StructuredGenerationError as exc:
         print(exc)
         return 1
 
