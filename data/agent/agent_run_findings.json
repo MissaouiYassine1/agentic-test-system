@@ -1,0 +1,22 @@
+[
+  {
+    "source": "agent",
+    "category": "Broken Access Control",
+    "method": "GET",
+    "endpoint": "/api/Feedbacks",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "",
+    "evidence": "HTTP 200 sans authentification sur /api/Feedbacks"
+  },
+  {
+    "source": "agent",
+    "category": "Broken Access Control",
+    "method": "GET",
+    "endpoint": "/api/Feedbacks",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "",
+    "evidence": "HTTP 200 sans authentification sur /api/Feedbacks"
+  }
+]
