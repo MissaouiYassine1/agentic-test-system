@@ -8,5 +8,25 @@
     "severity": "medium",
     "cwe": "",
     "evidence": "HTTP 200 sans authentification sur /api/Feedbacks"
+  },
+  {
+    "source": "agent",
+    "category": "Broken Authentication",
+    "method": "POST",
+    "endpoint": "/api/Users",
+    "parameter": "",
+    "severity": "low",
+    "cwe": "",
+    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('email=admin@example.com&password=password')"
+  },
+  {
+    "source": "agent",
+    "category": "Broken Authentication",
+    "method": "POST",
+    "endpoint": "/api/Users",
+    "parameter": "",
+    "severity": "low",
+    "cwe": "",
+    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('email=admin@example.com&password=veryweak')"
   }
 ]

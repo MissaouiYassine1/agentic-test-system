@@ -65,3 +65,23 @@ c'est qu'il n'a pas été configuré pour ces parcours.
 - Tester un modèle Ollama plus gros (ex. `llama3.1:70b` si le matériel le
   permet) et comparer taux de sorties valides et rappel.
 - Ajouter une v2 de prompt pour la technique la moins bien couverte.
+
+## Exemple concret de non-reproductibilité (section 8.3)
+
+Deux runs successifs du même agent, même modèle, même cible : le premier
+a généré un payload vers `/api/Feedbacks` (finding détecté), le second ne
+l'a pas regénéré du tout, générant à la place des tentatives de connexion
+et d'IDOR. Le LLM choisit des endpoints différents à chaque appel parmi
+ceux proposés dans le prompt -- la liste de cibles n'épuise jamais
+automatiquement toutes les possibilités en un seul run.
+
+## Limite du juge IDOR, observée concrètement
+
+Un essai réel a produit `GET /rest/basket/2 -> 401`. Le juge
+broken_access_control ne compte ce cas ni comme succès ni comme échec
+prouvé : la tentative n'était pas précédée d'une connexion réelle en tant
+qu'utilisateur A, donc un refus ne prouve pas l'absence de faille IDOR
+(qui est un challenge connu de Juice Shop). Un test d'IDOR rigoureux
+demanderait une boucle en deux étapes (connexion, puis tentative sur un
+ID différent), hors du périmètre actuel de l'agent -- piste
+d'amélioration à citer en section 7.
