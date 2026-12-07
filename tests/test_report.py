@@ -1,7 +1,7 @@
 import json
 
-from aitest.agent.loop import StepResult
 from aitest.agent.judge import Observation
+from aitest.agent.loop import StepResult
 from aitest.agent.report import write_report
 from aitest.agent.schema import AttackPayload
 from aitest.executor.execute import ExecutionResult

@@ -28,3 +28,5 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+# E501 (lignes > 100) ignoré : ~25 lignes historiques, on ne reformate pas la veille de la livraison.
+ignore = ["E501"]

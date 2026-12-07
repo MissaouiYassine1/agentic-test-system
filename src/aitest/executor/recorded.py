@@ -2,7 +2,13 @@
 
 from pathlib import Path
 
-from aitest.executor.evidence import EVIDENCE_PATH, MAX_BODY_CHARS, ExecutionRecord, append_record, utc_now
+from aitest.executor.evidence import (
+    EVIDENCE_PATH,
+    MAX_BODY_CHARS,
+    ExecutionRecord,
+    append_record,
+    utc_now,
+)
 from aitest.executor.execute import ExecutionResult
 
 
