@@ -37,7 +37,16 @@ class StepResult:
 
 
 def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict]:
-    """Traduit un AttackPayload en (method, url, kwargs httpx)."""
+    """Traduit un AttackPayload en (method, url, kwargs httpx).
+
+    Lève ValueError plutôt que d'envoyer silencieusement une requête vide
+    quand un placeholder de chemin (ex: "{id}" dans "/rest/basket/{id}")
+    n'est résolu par aucun parameter -- c'est exactement le bug observé en
+    production (le payload partait littéralement vers ".../basket/{id}",
+    résultat 401 qui ne prouvait rien). generate_for_technique garantit
+    normalement que parameter est toujours correctement renseigné ; ce
+    contrôle est un filet de sécurité pour tout appelant qui ne passerait
+    pas par là (tests, usage manuel, évolutions futures)."""
     endpoint = payload.endpoint
     kwargs: dict = {}
     placeholder = f"{{{payload.parameter}}}" if payload.parameter else ""
@@ -47,6 +56,15 @@ def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict
     elif payload.parameter:
         key = "params" if payload.method == "GET" else "json"
         kwargs[key] = {payload.parameter: payload.payload_value}
+    elif "{" in endpoint:
+        raise ValueError(
+            f"Placeholder non résolu dans l'endpoint {endpoint!r} : "
+            f"payload.parameter est vide. Envoyer cette requête telle quelle "
+            f"viserait littéralement cette URL au lieu de tester quoi que ce "
+            f"soit (bug déjà observé en production, voir docs/evaluation.md)."
+        )
+    # Sinon (pas de placeholder, pas de parameter) : requête sans paramètre
+    # ni corps, légitime pour un endpoint comme /api/Feedbacks.
 
     url = base_url.rstrip("/") + endpoint
     return payload.method, url, kwargs

@@ -8,7 +8,7 @@ import sys
 from aitest.agent.prompts import TECHNIQUE_PROMPTS
 from aitest.agent.schema import AttackPlan
 from aitest.agent.structured import StructuredGenerationError, generate_validated
-from aitest.agent.targets import TECHNIQUE_TARGETS, format_targets
+from aitest.agent.targets import TECHNIQUE_TARGETS, expected_parameter, format_targets
 from aitest.llm.factory import create_llm
 
 
@@ -36,6 +36,30 @@ def generate_for_technique(technique: str, run_id: str | None = None) -> AttackP
             f"{len(off_technique)} payload(s) hors technique demandée "
             f"({technique}) : {off_technique}"
         )
+
+    # Garde-fou : le champ "parameter" est fréquemment omis par le LLM (bug
+    # observé en production -- voir runs/llm/calls.jsonl : des sorties
+    # "sql_injection" entières sans aucun champ "parameter"). Un parameter
+    # vide fait que build_request (loop.py) envoie silencieusement une
+    # requête sans le payload -- aucune erreur, aucun signe, juste un test
+    # qui n'a jamais eu lieu. Le paramètre attendu est connu d'avance (c'est
+    # la reconnaissance, docs/api-recon.md) : on le restaure systématiquement
+    # plutôt que de faire confiance à la sortie du LLM pour ce champ-là, et
+    # on échoue bruyamment si l'endpoint ne correspond à aucune cible connue
+    # (mieux vaut un run qui s'arrête qu'un run qui teste autre chose que ce
+    # qu'on croit tester).
+    for payload in plan.payloads:
+        known = expected_parameter(technique, payload.method, payload.endpoint)
+        if known is None:
+            raise ValueError(
+                f"Endpoint non reconnu pour {technique} : "
+                f"{payload.method} {payload.endpoint} "
+                f"(absent de aitest.agent.targets.TECHNIQUE_TARGETS -- "
+                f"le LLM a peut-être halluciné un endpoint)"
+            )
+        if payload.parameter != known:
+            payload.parameter = known
+
     return plan
 
 
