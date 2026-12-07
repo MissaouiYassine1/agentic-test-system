@@ -6,6 +6,11 @@ observer  : juger si la réponse prouve une vulnérabilité (aitest.agent.judge)
 
 Observation est importé depuis judge.py, pas défini ici, pour éviter un
 import circulaire (voir la note en tête de judge.py).
+
+Les print() ci-dessous ne sont pas décoratifs : sans eux, un run complet
+(plusieurs appels LLM séquentiels, potentiellement lents sur un modèle
+local sans GPU) ne donne AUCUN signe de vie avant la toute fin, ce qui a
+déjà causé plusieurs fausses alertes de blocage pendant ce projet.
 """
 
 import os
@@ -48,30 +53,42 @@ def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict
 
 
 class Agent:
-    def __init__(self, run_id: str, executor=None, budget: Budget | None = None) -> None:
+    def __init__(self, run_id: str, executor=None, budget: Budget | None = None, verbose: bool = True) -> None:
         self._run_id = run_id
         self._base_url = os.getenv("TARGET_BASE_URL", "http://127.0.0.1:3000")
         self._executor = executor or RecordedExecutor(Executor(), run_id=run_id)
         self._budget = budget or Budget.from_env(run_id=run_id)
+        self._verbose = verbose
+
+    def _log(self, message: str) -> None:
+        if self._verbose:
+            print(message, flush=True)
 
     def plan(self, technique: str) -> AttackPlan:
         """Planifier : demande au LLM un lot de payloads. Une étape budgétée."""
         self._budget.check_before_step()
+        self._log(f"[{technique}] génération des payloads (appel LLM)...")
         plan = generate_for_technique(technique, run_id=self._run_id)
         self._budget.record_step()
+        self._log(f"[{technique}] {len(plan.payloads)} payload(s) généré(s)")
         return plan
 
     def act(self, payload: AttackPayload) -> StepResult:
         """Agir puis observer. Une étape budgétée."""
         self._budget.check_before_step()
         method, url, kwargs = build_request(payload, self._base_url)
+        self._log(f"  -> {method} {url}")
         result = self._executor.execute(
             method, url, technique=payload.technique, rationale=payload.rationale, **kwargs
         )
         self._budget.record_step()
+        self._log(f"     {result.status_code} ({result.latency_s}s)")
 
         observation = Observation(payload=payload, result=result)
-        return StepResult(observation=observation, finding=judge(observation))
+        step = StepResult(observation=observation, finding=judge(observation))
+        if step.finding:
+            self._log(f"     -> finding : {step.finding.category.value} ({step.finding.severity})")
+        return step
 
     def run_technique(self, technique: str) -> list[StepResult]:
         """Une itération complète (debug/manuel) : lève BudgetExceeded telle
@@ -87,12 +104,14 @@ class Agent:
         for technique in techniques:
             try:
                 plan = self.plan(technique)
-            except BudgetExceeded:
+            except BudgetExceeded as exc:
+                self._log(f"ARRÊT (budget) : {exc}")
                 return results, True
             for payload in plan.payloads:
                 try:
                     results.append(self.act(payload))
-                except BudgetExceeded:
+                except BudgetExceeded as exc:
+                    self._log(f"ARRÊT (budget) : {exc}")
                     return results, True
         return results, False
 

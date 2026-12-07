@@ -17,7 +17,9 @@ from aitest.eval.oracle import main as oracle_main
 
 def main(argv: list[str]) -> int:
     run_id = "agent_run"
+    print("Remise à zéro de la cible (docker compose down puis up)...", flush=True)
     reset_target()
+    print("Cible prête. Démarrage de l'agent...", flush=True)
 
     agent = Agent(run_id=run_id)
     started = time.monotonic()
