@@ -17,26 +17,26 @@
     "parameter": "email",
     "severity": "low",
     "cwe": "",
-    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('admin')"
+    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('{\"email\": \"test@example.com\", \"password\": \"123456\"}')"
   },
   {
     "source": "agent",
-    "category": "Broken Authentication",
-    "method": "POST",
-    "endpoint": "/api/Users",
-    "parameter": "email",
-    "severity": "low",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
     "cwe": "",
-    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('juice')"
+    "evidence": "SQLITE_ERROR"
   },
   {
     "source": "agent",
-    "category": "Broken Authentication",
-    "method": "POST",
-    "endpoint": "/api/Users",
-    "parameter": "email",
-    "severity": "low",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
     "cwe": "",
-    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('owasp')"
+    "evidence": "SQLITE_ERROR"
   }
 ]

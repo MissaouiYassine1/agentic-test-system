@@ -2,9 +2,9 @@
   "metrics": [
     {
       "category": "Injection",
-      "solved_for_real": false,
-      "reported_by_agent": false,
-      "verdict": "vrai négatif"
+      "solved_for_real": true,
+      "reported_by_agent": true,
+      "verdict": "vrai positif"
     },
     {
       "category": "Broken Access Control",
@@ -15,16 +15,16 @@
     {
       "category": "Broken Authentication",
       "solved_for_real": false,
-      "reported_by_agent": false,
-      "verdict": "vrai négatif"
+      "reported_by_agent": true,
+      "verdict": "faux positif"
     }
   ],
   "summary": {
-    "tp": 0,
-    "fp": 1,
+    "tp": 1,
+    "fp": 2,
     "fn": 0,
-    "tn": 2,
-    "precision": 0.0,
-    "recall": null
+    "tn": 0,
+    "precision": 0.333,
+    "recall": 1.0
   }
 }
