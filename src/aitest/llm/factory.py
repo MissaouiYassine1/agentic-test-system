@@ -70,12 +70,11 @@ def create_llm(run_id: str = "dev", override_sampling: SamplingParams | None = N
     base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     provider = OllamaProvider(model=model, base_url=base_url)
     # Si un override de sampling est fourni (via l'UI), on l'utilise à la place
-    # des paramètres lus dans les env vars.
+    # des paramètres lus dans les env vars. Le résultat devient le décodage
+    # PAR DÉFAUT du LLM : LoggedLLM le transmet à Ollama et le journalise.
     if override_sampling is not None:
         sampling = override_sampling
     else:
         # Lire depuis les env vars (comportement précédent)
         sampling = _sampling_from_env()
-    llm = LoggedLLM(provider, run_id=run_id)
-    llm._sampling = sampling
-    return llm
+    return LoggedLLM(provider, run_id=run_id, sampling=sampling)

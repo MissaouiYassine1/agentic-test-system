@@ -1,4 +1,10 @@
-"""Décorateur : journalise tout appel à un LLMProvider, quel que soit le fournisseur."""
+"""Décorateur : journalise tout appel à un LLMProvider, quel que soit le fournisseur.
+
+Il porte aussi les paramètres de décodage PAR DÉFAUT du run : un appel qui
+fournit son propre `sampling` l'emporte, sinon le défaut du décorateur
+s'applique. C'est ce défaut qui relie la configuration (variables d'environnement
+ou réglage de l'interface) à la requête réellement envoyée au fournisseur.
+"""
 
 import time
 from pathlib import Path
@@ -13,10 +19,12 @@ class LoggedLLM:
         provider: LLMProvider,
         run_id: str,
         journal_path: Path = JOURNAL_PATH,
+        sampling: SamplingParams | None = None,
     ) -> None:
         self._provider = provider
         self._run_id = run_id
         self._journal_path = journal_path
+        self._sampling = sampling
 
     @property
     def name(self) -> str:
@@ -26,10 +34,19 @@ class LoggedLLM:
     def model(self) -> str:
         return self._provider.model
 
+    @property
+    def sampling(self) -> SamplingParams | None:
+        """Paramètres de décodage par défaut de ce LLM (None = défauts d'Ollama)."""
+        return self._sampling
+
+    def _resolve(self, sampling: SamplingParams | None) -> SamplingParams | None:
+        return sampling if sampling is not None else self._sampling
+
     def complete(
         self, prompt: str, system: str = "", max_tokens: int = 1000,
         sampling: SamplingParams | None = None,
     ) -> LLMResponse:
+        sampling = self._resolve(sampling)
         start = time.monotonic()
         try:
             # Ne passer sampling au provider que s'il n'est pas None ;
@@ -55,11 +72,9 @@ class LoggedLLM:
         system: str = "", max_tokens: int = 1000,
         sampling: SamplingParams | None = None,
     ) -> StructuredResponse:
+        sampling = self._resolve(sampling)
         start = time.monotonic()
         try:
-            # Ne passer sampling au provider que s'il n'est pas None ;
-            # ainsi les faux providers de test qui n'acceptent pas ce
-            # paramètre ne cassent pas.
             provider_kwargs = {}
             if sampling is not None:
                 provider_kwargs["sampling"] = sampling
@@ -83,9 +98,7 @@ class LoggedLLM:
         status: str = "ok", error: str = "",
         sampling: SamplingParams | None = None,
     ) -> None:
-        # Extraire les paramètres effectivement utilisés (non-None) pour le journal.
-        # Les anciens journaux n'auront pas ce champ ; sampling aura une valeur
-        # par défaut {} pour compatibilité lecture ascendante via read_calls().
+        # Seuls les paramètres effectivement envoyés (non-None) sont journalisés.
         sampling_used = {}
         if sampling is not None:
             sampling_used = {

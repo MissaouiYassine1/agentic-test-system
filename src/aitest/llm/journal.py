@@ -1,7 +1,8 @@
 """Journal des appels au LLM (JSONL) : un appel = une ligne.
 
 Le journal de prompts est un livrable du projet et la base de l'évaluation
-(coût, durée, erreurs). Il ne contient JAMAIS de clé d'API.
+(coût, durée, erreurs, paramètres de décodage). Il ne contient JAMAIS de
+clé d'API.
 """
 
 from datetime import datetime, timezone
@@ -25,6 +26,10 @@ class LLMCall(BaseModel):
     latency_s: float = 0.0
     status: str = "ok"  # "ok" | "error"
     error: str = ""
+    # Paramètres de décodage réellement envoyés (seulement les non-None).
+    # Valeur par défaut {} : les anciennes lignes du journal, écrites avant
+    # ce champ, restent lisibles par read_calls().
+    sampling: dict[str, float | int] = {}
 
 
 def utc_now() -> str:
