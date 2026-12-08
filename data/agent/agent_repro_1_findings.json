@@ -1,0 +1,52 @@
+[
+  {
+    "source": "agent",
+    "category": "Broken Access Control",
+    "method": "GET",
+    "endpoint": "/api/Feedbacks",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "",
+    "evidence": "HTTP 200 sans authentification sur /api/Feedbacks"
+  },
+  {
+    "source": "agent",
+    "category": "Broken Authentication",
+    "method": "POST",
+    "endpoint": "/api/Users",
+    "parameter": "email",
+    "severity": "low",
+    "cwe": "",
+    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('email@example.com;motdepasse')"
+  },
+  {
+    "source": "agent",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
+    "cwe": "",
+    "evidence": "SQLITE_ERROR"
+  },
+  {
+    "source": "agent",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
+    "cwe": "",
+    "evidence": "SQLITE_ERROR"
+  },
+  {
+    "source": "agent",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
+    "cwe": "",
+    "evidence": "SQLITE_ERROR"
+  }
+]
