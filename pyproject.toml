@@ -13,6 +13,10 @@ dependencies = [
     "python-dotenv",
 ]
 
+[project.optional-dependencies]
+# Interface graphique (python -m aitest.ui) : optionnelle, absente de la CI.
+ui = ["streamlit"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

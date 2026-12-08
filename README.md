@@ -20,10 +20,11 @@ terrain (les challenges de Juice Shop).
 4. [Lancer la cible](#4-lancer-la-cible)
 5. [Vérifier l'installation](#5-vérifier-linstallation)
 6. [Reproduire la démonstration complète](#6-reproduire-la-démonstration-complète)
-7. [Fonctionnement](#7-fonctionnement)
-8. [Structure du dépôt](#8-structure-du-dépôt)
-9. [Documentation](#9-documentation)
-10. [Dépannage](#10-dépannage)
+7. [Interface graphique (optionnelle)](#7-interface-graphique-optionnelle)
+8. [Fonctionnement](#8-fonctionnement)
+9. [Structure du dépôt](#9-structure-du-dépôt)
+10. [Documentation](#10-documentation)
+11. [Dépannage](#11-dépannage)
 
 ## 1. Prérequis
 
@@ -182,7 +183,30 @@ python -m aitest.agent.generate_by_technique sql_injection   # voir les payloads
 python -m aitest.agent.loop sql_injection                    # exécuter l'agent sur une seule technique
 ```
 
-## 7. Fonctionnement
+## 7. Interface graphique (optionnelle)
+
+Une interface web locale permet de lancer la démonstration et de consulter
+les résultats **sans taper de commandes** (utile pour une soutenance).
+
+```powershell
+pip install -e ".[ui]"     # une seule fois : installe Streamlit
+python -m aitest.ui        # ouvre http://127.0.0.1:8501 dans le navigateur
+```
+
+- **Démonstration** : un bouton lance tout le pipeline (cible, vérité
+  terrain, ZAP, agent, évaluation) ; chaque étape peut aussi être lancée
+  séparément, avec sa sortie en direct. Les prérequis manquants (Docker,
+  Ollama, modèle) sont signalés clairement avant de lancer.
+- **Résultats** : lus dans `data/`, donc affichables **sans Docker ni
+  Ollama** (plan de repli de la soutenance) : agent contre ZAP, précision et
+  rappel, constats, journal des appels au LLM.
+- **Comment ça marche** : schéma du pipeline et prompts utilisés.
+
+L'interface n'exécute que les commandes prévues par le projet et n'écoute
+que sur `127.0.0.1` (elle peut lancer des scans : elle ne doit jamais être
+exposée sur le réseau). Elle n'est pas installée par la CI.
+
+## 8. Fonctionnement
 
 ```
 Prompt de technique ──► LLM (Ollama, sortie JSON validée) ──► AttackPlan
@@ -206,7 +230,7 @@ Prompt de technique ──► LLM (Ollama, sortie JSON validée) ──► Attac
 - **Garde-fous éthiques** : cible locale, budget d'étapes, aucun payload
   destructeur, aucun secret versionné (`docs/scope.md`).
 
-## 8. Structure du dépôt
+## 9. Structure du dépôt
 
 ```
 .
@@ -224,6 +248,7 @@ Prompt de technique ──► LLM (Ollama, sortie JSON validée) ──► Attac
 │   ├── eval/                 # vérité terrain, oracle, métriques, comparaisons
 │   ├── executor/             # liste blanche, exécution HTTP, preuves
 │   ├── llm/                  # abstraction LLM, Ollama, journal des appels
+│   ├── ui/                   # interface graphique (pipeline.py testé, app.py = affichage)
 │   └── findings.py           # format commun des findings (ZAP et agent)
 └── tests/                    # tests unitaires et d'intégration
 ```
@@ -231,7 +256,7 @@ Prompt de technique ──► LLM (Ollama, sortie JSON validée) ──► Attac
 Le dossier `data/` contient les résultats d'un run de référence : il sert de
 plan de repli si Docker ou Ollama est indisponible.
 
-## 9. Documentation
+## 10. Documentation
 
 | Document | Contenu |
 |---|---|
@@ -240,7 +265,7 @@ plan de repli si Docker ou Ollama est indisponible.
 | [`docs/prompts.md`](docs/prompts.md) | prompts utilisés et leurs versions |
 | [`docs/evaluation.md`](docs/evaluation.md) | méthode et résultats de l'évaluation |
 
-## 10. Dépannage
+## 11. Dépannage
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
@@ -249,4 +274,5 @@ plan de repli si Docker ou Ollama est indisponible.
 | Le run semble bloqué | le LLM local est lent (sans GPU) | patienter : des logs de progression s'affichent à chaque étape |
 | `LLM_MODEL doit être défini dans .env` | `.env` absent | `Copy-Item .env.example .env` |
 | `No module named aitest` | paquet non installé | `pip install -e .` dans le venv activé |
+| `pip install -e ".[ui]"` échoue | Python trop récent pour une dépendance de Streamlit | créer un venv avec Python 3.12 ou 3.13 pour l'interface |
 | Oracle à 0 challenge après un scan | cible réinitialisée avant l'oracle | relancer le scan puis l'oracle sans `docker compose down` entre les deux |
