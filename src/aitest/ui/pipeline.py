@@ -8,7 +8,10 @@ ne fait que l'affichage.
 
 Sécurité : l'interface ne lance QUE les commandes définies dans
 build_steps() (listes d'arguments, jamais de chaîne passée à un shell).
-Les seuls paramètres variables (mode ZAP, nombre de runs) sont validés.
+Les seuls paramètres variables (mode ZAP, nombre de runs, réglages de
+l'agent et du décodage : voir RunSettings) sont validés avant d'être
+transmis, soit en arguments de commande, soit en variables d'environnement
+du sous-processus.
 """
 
 import json
@@ -17,13 +20,17 @@ import shutil
 import subprocess
 import sys
 from collections import Counter
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
 
+from aitest.agent.config import AgentConfig
+from aitest.agent.run_all import MODES
+from aitest.llm.base import PROFILES
+from aitest.llm.factory import override_sampling
 from aitest.llm.journal import read_calls
 
 load_dotenv()
@@ -42,6 +49,152 @@ ZAP_MODES = ("baseline", "full")
 RUN_ID = "agent_run"  # identifiant produit par aitest.agent.run_all
 
 
+# --- Réglages d'un run (phase 10.10) -----------------------------------------
+
+# Réglage de l'interface -> variable d'environnement lue par le sous-processus.
+# Les noms sont ceux de aitest.llm.factory (décodage) et de
+# aitest.agent.config (agent) ; tests/test_ui_pipeline.py vérifie que cette
+# table ne dérive pas de ces deux modules.
+SAMPLING_ENV = {
+    "temperature": "LLM_TEMPERATURE",
+    "top_k": "LLM_TOP_K",
+    "top_p": "LLM_TOP_P",
+    "seed": "LLM_SEED",
+}
+AGENT_ENV = {
+    "max_steps": "MAX_STEPS",
+    "max_cost_usd": "MAX_COST_USD",
+    "max_iterations": "AGENT_MAX_ITERATIONS",
+    "patience": "AGENT_PATIENCE",
+    "history_window": "AGENT_HISTORY_WINDOW",
+    "observation_max_chars": "AGENT_OBSERVATION_MAX_CHARS",
+    "max_retries": "AGENT_MAX_RETRIES",
+    "retry_temperature_bump": "AGENT_RETRY_TEMP_BUMP",
+}
+# TOUTES les variables de décodage que le sous-processus lit. Dès que
+# l'interface définit le décodage, elle les fixe toutes (vides sauf celles
+# choisies) : load_dotenv() ne remplace jamais une variable déjà présente,
+# donc une valeur vide protège le run contre un LLM_TEMPERATURE oublié dans
+# le .env, qui fausserait silencieusement le profil choisi.
+SAMPLING_ENV_VARS = (
+    "LLM_PROFILE", "LLM_TEMPERATURE", "LLM_TOP_K", "LLM_TOP_P", "LLM_MIN_P", "LLM_SEED",
+    "LLM_REPEAT_PENALTY", "LLM_PRESENCE_PENALTY", "LLM_FREQUENCY_PENALTY",
+    "LLM_NUM_CTX", "LLM_STOP",
+)
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+# champ -> (test de type, test de plage, description pour le message d'erreur)
+_SAMPLING_RULES = {
+    "temperature": (_is_number, lambda v: 0 <= v <= 2, "un nombre entre 0 et 2"),
+    "top_k": (_is_int, lambda v: v >= 1, "un entier >= 1"),
+    "top_p": (_is_number, lambda v: 0 < v <= 1, "un nombre dans ]0, 1]"),
+    "seed": (_is_int, lambda v: v >= 0, "un entier >= 0"),
+}
+
+
+@dataclass(frozen=True)
+class RunSettings:
+    """Réglages choisis dans l'interface pour un run de l'agent.
+
+    - mode : linear ou react (argument de run_all / run_n).
+    - profile : profil de décodage nommé, ou None = décodage du .env.
+    - sampling : surcharges de décodage (temperature, top_k, top_p, seed)
+      posées par-dessus le profil. Un champ absent n'est pas envoyé à
+      Ollama, qui garde alors sa propre valeur.
+    - agent : surcharges de AgentConfig ; ce qui n'est pas cité vient du .env.
+
+    Tout est validé à la construction : une valeur invalide lève une
+    ValueError explicite, jamais un run lancé avec une valeur ignorée.
+    """
+
+    mode: str = "linear"
+    profile: str | None = None
+    sampling: dict[str, float | int] = field(default_factory=dict)
+    agent: dict[str, float | int] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.mode not in MODES:
+            raise ValueError(f"Mode inconnu : {self.mode!r}. Choix : {', '.join(MODES)}")
+        if self.profile is not None and self.profile not in PROFILES:
+            raise ValueError(
+                f"Profil de décodage inconnu : {self.profile!r}. Choix : {', '.join(PROFILES)}"
+            )
+        for name, value in self.sampling.items():
+            if name not in _SAMPLING_RULES:
+                raise ValueError(
+                    f"Paramètre de décodage non réglable : {name!r}. "
+                    f"Choix : {', '.join(_SAMPLING_RULES)}"
+                )
+            is_type, in_range, expected = _SAMPLING_RULES[name]
+            if not (is_type(value) and in_range(value)):
+                raise ValueError(f"{name} doit être {expected} (reçu {value!r})")
+        agent_types = {f.name: f.type for f in fields(AgentConfig)}
+        for name, value in self.agent.items():
+            if name not in AGENT_ENV:
+                raise ValueError(
+                    f"Paramètre d'agent non réglable : {name!r}. Choix : {', '.join(AGENT_ENV)}"
+                )
+            is_type = _is_int if agent_types[name] is int else _is_number
+            if not is_type(value):
+                raise ValueError(
+                    f"{name} doit être de type {agent_types[name].__name__} (reçu {value!r})"
+                )
+        AgentConfig(**self.agent)  # les règles de plage vivent dans AgentConfig, pas ici
+
+    def env(self) -> dict[str, str]:
+        """Variables d'environnement à ajouter au sous-processus ({} = rien à changer)."""
+        env: dict[str, str] = {}
+        if self.profile or self.sampling:
+            env.update({var: "" for var in SAMPLING_ENV_VARS})
+            if self.profile:
+                env["LLM_PROFILE"] = self.profile
+            for name, value in self.sampling.items():
+                env[SAMPLING_ENV[name]] = str(value)
+        for name, value in self.agent.items():
+            env[AGENT_ENV[name]] = str(value)
+        return env
+
+    def effective_sampling(self) -> dict | None:
+        """Ce qui sera réellement envoyé à Ollama (options), ou None quand le
+        décodage vient du .env (inconnu d'ici : il est lu par le sous-processus)."""
+        if not (self.profile or self.sampling):
+            return None
+        params = override_sampling(profile=self.profile, **self.sampling)
+        return params.to_options() if params else {}
+
+    def describe(self) -> str:
+        parts = [f"mode={self.mode}"]
+        if self.profile:
+            parts.append(f"profil={self.profile}")
+        parts += [f"{name}={value}" for name, value in self.sampling.items()]
+        parts += [f"{name}={value}" for name, value in self.agent.items()]
+        return ", ".join(parts)
+
+
+def base_agent_config() -> AgentConfig:
+    """Configuration de l'agent avant surcharge par l'interface : le .env s'il
+    est valide, sinon les défauts (l'erreur du .env sera de toute façon levée
+    par le run lui-même, avec un message précis)."""
+    try:
+        return AgentConfig.from_env()
+    except ValueError:
+        return AgentConfig()
+
+
+def agent_overrides(values: Mapping[str, float | int], base: AgentConfig) -> dict[str, float | int]:
+    """Ne garde que les valeurs différentes de la base : le reste continue de
+    venir du .env, et la commande affichée ne liste que ce qui a changé."""
+    return {name: value for name, value in values.items() if value != getattr(base, name)}
+
+
 @dataclass(frozen=True)
 class Step:
     key: str
@@ -50,14 +203,19 @@ class Step:
     commands: tuple[tuple[str, ...], ...]
     needs: tuple[str, ...] = ()       # parmi : docker, ollama, target
     wait_for_target: bool = False     # attendre que la cible réponde après la commande
+    env: tuple[tuple[str, str], ...] = ()  # variables ajoutées à l'environnement des commandes
 
 
-def build_steps(zap_mode: str = "full", repro_runs: int = 3) -> dict[str, Step]:
+def build_steps(
+    zap_mode: str = "full", repro_runs: int = 3, settings: RunSettings | None = None,
+) -> dict[str, Step]:
     if zap_mode not in ZAP_MODES:
         raise ValueError(f"Mode ZAP inconnu : {zap_mode!r}. Choix : {', '.join(ZAP_MODES)}")
     if not isinstance(repro_runs, int) or not 1 <= repro_runs <= 10:
         raise ValueError("Le nombre de runs de reproductibilité doit être un entier de 1 à 10.")
 
+    settings = settings or RunSettings()
+    agent_env = tuple(sorted(settings.env().items()))
     py = sys.executable
 
     def mod(*args: str) -> tuple[str, ...]:
@@ -90,11 +248,13 @@ def build_steps(zap_mode: str = "full", repro_runs: int = 3) -> dict[str, Step]:
             needs=("docker",),
         ),
         Step(
-            "agent", "Lancer l'agent IA",
+            "agent", f"Lancer l'agent IA (mode {settings.mode})",
             "Remet la cible à zéro, puis le LLM génère les attaques, elles sont exécutées et "
-            "jugées. Les résultats sont exportés.",
-            (mod("aitest.agent.run_all"),),
+            "jugées. Les résultats sont exportés. Mode, décodage et paramètres de l'agent : "
+            "voir « Réglages de l'agent » dans la barre latérale.",
+            (mod("aitest.agent.run_all", settings.mode),),
             needs=("docker", "ollama"),
+            env=agent_env,
         ),
         Step(
             "evaluate", "Évaluer et comparer",
@@ -108,8 +268,9 @@ def build_steps(zap_mode: str = "full", repro_runs: int = 3) -> dict[str, Step]:
             "repro", f"Mesurer la reproductibilité ({repro_runs} runs)",
             "Relance l'agent plusieurs fois (cible remise à zéro à chaque fois) : un LLM n'est "
             "pas déterministe, un seul run ne prouve rien. Long.",
-            (mod("aitest.agent.run_n", str(repro_runs)),),
+            (mod("aitest.agent.run_n", str(repro_runs), settings.mode),),
             needs=("docker", "ollama"),
+            env=agent_env,
         ),
     ]
     return {s.key: s for s in steps}
@@ -125,19 +286,33 @@ def display_command(cmd: tuple[str, ...] | list[str]) -> str:
     return " ".join(parts)
 
 
+def display_env(env: Mapping[str, str] | tuple[tuple[str, str], ...]) -> str:
+    """Variables ajoutées à la commande, sans celles laissées vides à dessein
+    (elles ne servent qu'à neutraliser le .env)."""
+    items = env.items() if isinstance(env, Mapping) else env
+    return " ".join(f"{name}={value}" for name, value in items if value)
+
+
 class CommandRun:
     """Exécute une commande et en diffuse la sortie ligne par ligne.
 
-    Usage : run = CommandRun(cmd) ; for line in run.lines(): ... ; run.returncode
+    Usage : run = CommandRun(cmd, env) ; for line in run.lines(): ... ; run.returncode
     (returncode vaut None tant que la sortie n'est pas entièrement lue).
+    `env` : variables ajoutées à l'environnement hérité (jamais passées à un shell).
     """
 
-    def __init__(self, cmd: tuple[str, ...] | list[str]) -> None:
+    def __init__(
+        self, cmd: tuple[str, ...] | list[str], env: Mapping[str, str] | None = None,
+    ) -> None:
         self.cmd = list(cmd)
+        self.extra_env = dict(env or {})
         self.returncode: int | None = None
 
     def lines(self) -> Iterator[str]:
-        env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+        env = {
+            **os.environ, **self.extra_env,
+            "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
+        }
         try:
             proc = subprocess.Popen(
                 self.cmd,
@@ -252,6 +427,7 @@ class Results:
     zap_solved: dict | None
     category_metrics: dict | None
     vs_zap: dict | None
+    run_config: dict | None = None  # comment le run de l'agent a été produit (phase 10.11)
 
     @property
     def has_agent(self) -> bool:
@@ -282,6 +458,7 @@ def load_results(
         zap_solved=_load_json(data_dir / "baseline" / f"zap_{zap_mode}_solved.json"),
         category_metrics=_load_json(data_dir / "eval" / f"{run_id}_category_metrics.json"),
         vs_zap=_load_json(data_dir / "eval" / f"{run_id}_vs_zap.json"),
+        run_config=_load_json(data_dir / "agent" / f"{run_id}_config.json"),
     )
 
 

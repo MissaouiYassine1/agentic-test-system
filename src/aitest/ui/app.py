@@ -13,6 +13,7 @@ from aitest.agent.prompts import TECHNIQUE_PROMPTS
 from aitest.ui import pipeline as pl
 
 LOG_TAIL = 200  # nombre de dernières lignes de journal affichées
+PROFILE_FROM_ENV = "(valeurs du .env)"  # choix « pas de profil nommé »
 
 st.set_page_config(page_title="AI-Test : sécurité d'API assistée par IA", page_icon="🛡️", layout="wide")
 
@@ -36,6 +37,18 @@ def percent(value: float | None) -> str:
     return "—" if value is None else f"{value:.0%}"
 
 
+def optional_number(label: str, default, *, key: str, help: str, **kwargs):
+    """Réglage facultatif : une case à cocher, et la valeur n'est renvoyée (donc
+    envoyée au run) que si elle est cochée. Décoché = None = le profil, le .env
+    ou Ollama décident."""
+    check_col, value_col = st.columns([1, 1])
+    enabled = check_col.checkbox(label, key=f"{key}_on", help=help)
+    value = value_col.number_input(
+        label, value=default, key=key, disabled=not enabled, label_visibility="collapsed", **kwargs
+    )
+    return value if enabled else None
+
+
 def execute_step(step: pl.Step) -> bool:
     """Exécute les commandes d'une étape en affichant leur sortie en direct."""
     with st.status(f"{step.label}…", expanded=True) as status:
@@ -43,7 +56,9 @@ def execute_step(step: pl.Step) -> bool:
         lines: list[str] = []
         for cmd in step.commands:
             st.caption(f"Commande : `{pl.display_command(cmd)}`")
-            run = pl.CommandRun(cmd)
+            if pl.display_env(step.env):
+                st.caption(f"Variables d'environnement : `{pl.display_env(step.env)}`")
+            run = pl.CommandRun(cmd, env=dict(step.env))
             for line in run.lines():
                 lines.append(line)
                 log.code("\n".join(lines[-LOG_TAIL:]) or " ")
@@ -95,6 +110,78 @@ with st.sidebar:
         cached_status.clear()
         st.rerun()
 
+    with st.expander("Réglages de l'agent", expanded=True):
+        mode = st.radio(
+            "Mode", pl.MODES, horizontal=True,
+            help="« linear » : un lot de payloads par technique. « react » : observe, pense, "
+                 "agit, un payload à la fois, avec garde-fous.",
+        )
+        profile_choice = st.selectbox(
+            "Profil de décodage", (PROFILE_FROM_ENV, *pl.PROFILES),
+            help="« greedy » : toujours le token le plus probable (déterministe). "
+                 "« balanced » / « creative » : échantillonnage. Le choix remplace les "
+                 "variables LLM_* du .env pour ce run.",
+        )
+        st.caption("Surcharger un paramètre de décodage (coché = envoyé à Ollama)")
+        sampling = {
+            name: value for name, value in {
+                "temperature": optional_number(
+                    "temperature", 0.7, key="temperature", min_value=0.0, max_value=2.0, step=0.1,
+                    help="0 = déterministe ; plus haut = plus de variété.",
+                ),
+                "top_k": optional_number(
+                    "top_k", 40, key="top_k", min_value=1, max_value=1000, step=1,
+                    help="Ne garde que les k tokens les plus probables.",
+                ),
+                "top_p": optional_number(
+                    "top_p", 0.9, key="top_p", min_value=0.01, max_value=1.0, step=0.05,
+                    help="Ne garde que les tokens couvrant cette masse de probabilité.",
+                ),
+                "seed": optional_number(
+                    "seed", 42, key="seed", min_value=0, max_value=2**31 - 1, step=1,
+                    help="Graine aléatoire : rend l'échantillonnage répétable.",
+                ),
+            }.items() if value is not None
+        }
+
+        base = pl.base_agent_config()
+        st.caption("Paramètres de l'agent (valeurs de départ : celles du .env)")
+        agent_values = {
+            "max_steps": st.number_input(
+                "Étapes max par run", min_value=1, max_value=10_000, value=base.max_steps,
+                step=1, help="Budget : payloads exécutés au maximum (les deux modes).",
+            ),
+            "max_cost_usd": st.number_input(
+                "Coût max (USD)", min_value=0.0, max_value=1000.0, value=base.max_cost_usd,
+                step=0.1, help="0.0 avec un modèle local.",
+            ),
+            "max_iterations": st.number_input(
+                "Itérations ReAct max", min_value=1, max_value=1000, value=base.max_iterations,
+                step=1, help="Mode react seulement.",
+            ),
+            "patience": st.number_input(
+                "Patience (ReAct)", min_value=1, max_value=1000, value=base.patience,
+                step=1, help="Mode react : arrêt après N itérations sans nouveau finding.",
+            ),
+            "history_window": st.number_input(
+                "Observations gardées (ReAct)", min_value=1, max_value=1000,
+                value=base.history_window, step=1, help="Mode react : taille de l'historique du prompt.",
+            ),
+            "observation_max_chars": st.number_input(
+                "Taille max d'une observation", min_value=1, max_value=100_000,
+                value=base.observation_max_chars, step=50,
+                help="Mode react : caractères gardés de chaque réponse de la cible.",
+            ),
+            "max_retries": st.number_input(
+                "Réessais si schéma invalide", min_value=0, max_value=20,
+                value=base.max_retries, step=1,
+            ),
+            "retry_temperature_bump": st.number_input(
+                "Hausse de température par réessai", min_value=0.0, max_value=2.0,
+                value=base.retry_temperature_bump, step=0.1,
+            ),
+        }
+
     with st.expander("Paramètres avancés"):
         zap_mode = st.selectbox(
             "Mode du scan ZAP", pl.ZAP_MODES, index=pl.ZAP_MODES.index("full"),
@@ -102,7 +189,26 @@ with st.sidebar:
         )
         repro_runs = st.number_input("Runs de reproductibilité", min_value=1, max_value=10, value=3)
 
-steps = pl.build_steps(zap_mode=zap_mode, repro_runs=int(repro_runs))
+try:
+    settings = pl.RunSettings(
+        mode=mode,
+        profile=None if profile_choice == PROFILE_FROM_ENV else profile_choice,
+        sampling=sampling,
+        agent=pl.agent_overrides(agent_values, base),
+    )
+except ValueError as exc:
+    st.sidebar.error(f"Réglage invalide : {exc}")
+    st.stop()
+
+effective_sampling = settings.effective_sampling()
+st.sidebar.caption(f"Réglages du prochain run : {settings.describe()}")
+st.sidebar.caption(
+    f"Décodage envoyé à Ollama : `{effective_sampling or 'défauts d’Ollama'}`"
+    if effective_sampling is not None
+    else "Décodage : celui du fichier .env (ou les défauts d’Ollama s'il est vide)."
+)
+
+steps = pl.build_steps(zap_mode=zap_mode, repro_runs=int(repro_runs), settings=settings)
 
 tab_demo, tab_results, tab_about = st.tabs(["🚀 Démonstration", "📊 Résultats", "ℹ️ Comment ça marche"])
 
@@ -137,6 +243,14 @@ with tab_results:
             "Ces résultats sont lus dans le dossier data/ : cet onglet fonctionne même sans "
             "Docker ni Ollama (plan de repli pour une soutenance)."
         )
+        if results.run_config:
+            run_config = results.run_config
+            st.caption(
+                f"Run de l'agent affiché : mode **{run_config.get('mode', '?')}**, modèle "
+                f"`{run_config.get('model', '?')}`, décodage "
+                f"`{run_config.get('sampling') or 'défauts d’Ollama'}` "
+                "(lu dans agent_run_config.json, indépendamment des réglages actuels)."
+            )
         agent_col, zap_col = st.columns(2)
         with agent_col:
             st.subheader("🤖 Agent IA")
