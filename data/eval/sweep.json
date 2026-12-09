@@ -1,0 +1,53 @@
+{
+  "n_runs_per_experiment": 3,
+  "model": "llama3.1:8b",
+  "experiments": [
+    {
+      "name": "linear-greedy",
+      "mode": "linear",
+      "profile": "greedy",
+      "summary": {
+        "n_runs": 3,
+        "runs": [
+          {
+            "run_id": "agent_repro_1",
+            "mode": "linear",
+            "duration_s": 156.8,
+            "cost_usd": 0.0,
+            "findings": 4,
+            "recall": 0.0,
+            "budget_exhausted": false
+          },
+          {
+            "run_id": "agent_repro_2",
+            "mode": "linear",
+            "duration_s": 155.4,
+            "cost_usd": 0.0,
+            "findings": 4,
+            "recall": 0.0,
+            "budget_exhausted": false
+          },
+          {
+            "run_id": "agent_repro_3",
+            "mode": "linear",
+            "duration_s": 153.8,
+            "cost_usd": 0.0,
+            "findings": 4,
+            "recall": 0.0,
+            "budget_exhausted": false
+          }
+        ],
+        "duration_s": {
+          "mean": 155.3,
+          "stdev": 1.5
+        },
+        "recall": {
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "total_cost_usd": 0.0
+      }
+    }
+  ],
+  "comparisons": []
+}
