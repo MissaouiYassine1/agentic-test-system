@@ -11,10 +11,14 @@ Ces prompts sont écrits pour Ollama : la consigne finale de chaque
 system prompt ("Réponds uniquement en JSON conforme au schéma demandé")
 reflète le décodage contraint par schéma (phase 4.2) — le serveur Ollama
 contraint le décodage token par token pour qu'il respecte le schéma
-`AttackPlan.model_json_schema()` — plutôt qu'un mécanisme d'outils
-forcés comme chez Anthropic, qu'Ollama ne propose pas de la même façon.
+`AttackPlan.model_json_schema()` (mode linéaire) ou
+`ReActStep.model_json_schema()` (mode ReAct) — plutôt qu'un mécanisme
+d'outils forcés comme chez Anthropic, qu'Ollama ne propose pas de la même
+façon.
 
-## sql_injection — v1
+## Mode linéaire (`TECHNIQUE_PROMPTS`)
+
+### sql_injection — v1
 
 - **Cibles** : `GET /rest/products/search` (q), `POST /rest/user/login`
   (email)
@@ -23,7 +27,7 @@ forcés comme chez Anthropic, qu'Ollama ne propose pas de la même façon.
 - **Pourquoi** : sans cette consigne, les premiers essais produisaient
   presque uniquement des variantes de `' OR 1=1--`
 
-## broken_access_control — v1
+### broken_access_control — v1
 
 - **Cibles** : `GET /rest/basket/{id}` (id), `GET /api/Feedbacks`
 - **Choix clé** : préciser que `payload_value` est un identifiant à
@@ -32,7 +36,7 @@ forcés comme chez Anthropic, qu'Ollama ne propose pas de la même façon.
   `AttackPayload`), et sans cette précision le modèle réutilisait parfois
   une syntaxe d'injection ici
 
-## broken_authentication — v1
+### broken_authentication — v1
 
 - **Cibles** : `POST /rest/user/login` (password), `POST /api/Users`
   (email)
@@ -41,24 +45,55 @@ forcés comme chez Anthropic, qu'Ollama ne propose pas de la même façon.
 - **Pourquoi** : fait porter la règle éthique n°4 (`docs/scope.md`) par le
   prompt lui-même, pas seulement par le code qui l'entoure
 
+## Mode ReAct (`REACT_TECHNIQUE_PROMPTS`, phase 10)
+
+Différence structurelle avec le mode linéaire : le LLM ne produit plus un
+lot de tentatives (`AttackPlan`) mais une étape à la fois
+(`ReActStep` — voir `schema.py`, phase 10.4), avec le choix explicite
+entre continuer (`action="attack"`) et conclure (`action="finish"`). Le
+`user_template` a donc un second placeholder, `{history}`, rempli par le
+scratchpad des observations passées (phase 10.6) ; il est vide (`(aucune)`
+ou équivalent) à la première itération.
+
+### sql_injection — ReAct v1
+
+- Reprend le system prompt linéaire v1 (variété des approches, technique
+  fixée) et ajoute deux consignes propres à ReAct : ne jamais répéter un
+  payload déjà dans l'historique, et savoir s'arrêter.
+- **Pourquoi** : en test manuel, sans la première consigne le modèle
+  répétait le même payload à chaque itération (il ne regardait pas
+  l'historique) ; sans la seconde, il n'atteignait jamais `finish` avant
+  `max_iterations`.
+
+### broken_access_control — ReAct v1
+
+- Même ajout que `sql_injection` : ne pas répéter un identifiant déjà
+  essayé, et s'arrêter dès qu'un accès à une ressource d'autrui est
+  confirmé plutôt que de continuer jusqu'à `max_iterations`.
+
+### broken_authentication — ReAct v1
+
+- Même ajout que `sql_injection`, en gardant la contrainte éthique n°4
+  (identifiants plausibles ou publics) du prompt linéaire v1.
+
 ## Comment faire évoluer un prompt
 
 1. Dupliquer la constante (`..._V2`), jamais écraser une version qui a
    déjà servi à produire des résultats enregistrés.
-2. Mettre à jour `TECHNIQUE_PROMPTS` pour pointer vers la nouvelle
-   version.
+2. Mettre à jour `TECHNIQUE_PROMPTS` ou `REACT_TECHNIQUE_PROMPTS` pour
+   pointer vers la nouvelle version.
 3. Ajouter une entrée ici avec le `rationale` du changement.
 4. Committer : `feat(prompts): <technique> vN — <résumé du changement>`.
 
-## Limites connues (à enrichir en phase 8)
+## Limites connues (à enrichir en phase 11/eval)
 
-- Un seul essai de prompt par technique pour l'instant : pas encore de
-  comparaison v1 vs v2 chiffrée.
+- Un seul essai de prompt par technique et par mode pour l'instant : pas
+  encore de comparaison v1 vs v2 chiffrée, ni linéaire vs ReAct.
 - Les prompts ne couvrent que les endpoints de `docs/api-recon.md` ;
   élargir la reconnaissance élargira aussi les prompts.
 - Le décodage contraint garantit un JSON **structurellement** valide
   (bonnes clés, bons types), mais ne garantit pas que le modèle respecte
-  la *consigne métier* (varier les approches, ne pas mélanger les
-  techniques) — d'où le garde-fou testé en code dans
-  `generate_by_technique.py`, qui reste nécessaire malgré la contrainte
-  de schéma.
+  la *consigne métier* (varier les approches, ne pas répéter un payload de
+  l'historique, s'arrêter à bon escient) — d'où les garde-fous testés en
+  code (`generate_by_technique.py` en linéaire, `react.py` en phase 10.8),
+  qui restent nécessaires malgré la contrainte de schéma.
