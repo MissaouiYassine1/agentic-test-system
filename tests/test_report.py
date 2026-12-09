@@ -42,4 +42,20 @@ def test_write_run_config_records_mode_model_sampling_and_agent_config(tmp_path,
     assert data["sampling"] == {"temperature": 0.7, "top_k": 40}
     assert data["agent_config"]["max_iterations"] == 5
     assert data["agent_config"]["patience"] == 2
-    assert data["techniques"] == ["sql_injection"]    
+    assert data["techniques"] == ["sql_injection"]
+
+
+def test_write_report_exports_only_findings_sorted(tmp_path, monkeypatch):
+    import aitest.agent.report as report_module
+    monkeypatch.setattr(report_module, "EXPORT_DIR", tmp_path)
+
+    steps = [
+        make_step("/rest/products/search", with_finding=True),
+        make_step("/api/Users", with_finding=False),
+        make_step("/api/Feedbacks", with_finding=True),
+    ]
+    out = write_report(steps, run_id="run1")
+
+    assert out == tmp_path / "run1_findings.json"
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert [f["endpoint"] for f in data] == ["/api/Feedbacks", "/rest/products/search"]
