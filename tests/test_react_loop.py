@@ -111,16 +111,17 @@ def test_scratchpad_feeds_the_next_prompt():
 
 
 def test_stops_at_max_iterations_without_a_finish_step():
+    # patience > max_iterations : on isole bien l'arrêt par max_iterations
+    # de l'arrêt par patience (voir test_react_guard.py pour ce dernier).
     llm = ScriptedLLM([attack_step(payload_value=str(i)) for i in range(3)])
-    agent = make_agent(llm, config=AgentConfig(max_iterations=3))
+    agent = make_agent(llm, config=AgentConfig(max_iterations=3, patience=10))
 
     result = agent.run()
 
     assert result.stop_reason == "max_iterations"
     assert len(result.iterations) == 3
     assert result.conclusion == ""
-
-
+    
 def test_stops_when_budget_is_exhausted_mid_run():
     llm = ScriptedLLM([attack_step(payload_value=str(i)) for i in range(5)])
     # 1 appel LLM déjà budgété ne laisse plus de place pour l'exécution qui suit.

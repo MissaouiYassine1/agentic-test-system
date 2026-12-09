@@ -12,10 +12,10 @@ Réutilise volontairement ce qui existe déjà et fonctionne :
 - generate_validated (structured.py) pour la sortie structurée et ses
   réessais, avec la hausse de température de la phase 10.3.
 
-Cette étape (10.7) assemble le mécanisme de base avec un LLM simulé dans
-les tests, sans encore les garde-fous contre les hallucinations du LLM
-(endpoint inconnu, technique mélangée, payload répété) : voir react_guard
-ajouté en phase 10.8.
+Les garde-fous contre les hallucinations du LLM (endpoint inconnu,
+technique mélangée, payload répété) et contre l'absence de progrès
+(patience) sont dans react_guard.py (phase 10.8) ; run_iteration() et
+run() les appliquent mais n'en portent pas la logique.
 """
 
 import os
@@ -29,6 +29,13 @@ from aitest.agent.config import AgentConfig
 from aitest.agent.judge import Observation, judge
 from aitest.agent.loop import build_request
 from aitest.agent.prompts import REACT_TECHNIQUE_PROMPTS
+from aitest.agent.react_guard import (
+    DuplicatePayloadError,
+    ReActGuardError,
+    check_not_repeated,
+    enforce_payload,
+    patience_exceeded,
+)
 from aitest.agent.schema import ReActStep
 from aitest.agent.scratchpad import Scratchpad
 from aitest.agent.structured import generate_validated
@@ -54,8 +61,12 @@ class ReActIteration:
 @dataclass
 class ReActResult:
     iterations: list[ReActIteration] = field(default_factory=list)
-    stop_reason: str = ""  # "finish" | "budget" | "max_iterations"
+    # "finish" | "budget" | "max_iterations" | "guard" | "duplicate_payload" | "patience"
+    stop_reason: str = ""
     conclusion: str = ""
+    # Rempli uniquement pour stop_reason in ("guard", "duplicate_payload") :
+    # le message de l'exception qui a interrompu le run.
+    error: str = ""
 
     @property
     def findings(self) -> list[Finding]:
@@ -137,20 +148,31 @@ class ReActAgent:
         return observation, finding
 
     def run_iteration(self) -> ReActIteration:
-        """Un cycle complet. N'attrape pas BudgetExceeded : c'est à run()
-        de décider quoi faire d'un budget épuisé (comme run() dans
-        loop.py le fait déjà pour la boucle linéaire)."""
+        """Un cycle complet. N'attrape ni BudgetExceeded ni les erreurs de
+        react_guard : c'est à run() de décider quoi faire d'un budget
+        épuisé ou d'une attaque rejetée (comme run() dans loop.py le fait
+        déjà pour BudgetExceeded en mode linéaire)."""
         step = self.next_step()
         if step.is_finish:
             return ReActIteration(step=step, observation=None, finding=None)
+
+        # Garde-fous : jamais exécuter une attaque hors technique, vers un
+        # endpoint inconnu (ReActGuardError, non récupérable ici), ou déjà
+        # essayée dans cette session (DuplicatePayloadError). enforce_payload
+        # corrige en silence un paramètre incorrect pour un endpoint connu --
+        # seul un endpoint inconnu ou une technique hors sujet font lever une
+        # erreur (voir react_guard.py).
+        payload = enforce_payload(step.attack, self._technique)
+        check_not_repeated(payload, self.scratchpad)
 
         observation, finding = self.act(step)
         self.scratchpad.record(observation, finding)
         return ReActIteration(step=step, observation=observation, finding=finding)
 
     def run(self) -> ReActResult:
-        """Boucle complète : jusqu'à max_iterations, un budget épuisé, ou
-        action="finish". Préserve les itérations déjà obtenues dans tous
+        """Boucle complète : jusqu'à max_iterations, un budget épuisé, une
+        attaque rejetée par un garde-fou, une absence de progrès (patience),
+        ou action="finish". Préserve les itérations déjà obtenues dans tous
         les cas (même logique que run() dans loop.py pour la boucle
         linéaire)."""
         result = ReActResult()
@@ -161,10 +183,29 @@ class ReActAgent:
                 self._log(f"ARRÊT (budget) : {exc}")
                 result.stop_reason = "budget"
                 return result
+            except ReActGuardError as exc:
+                self._log(f"ARRÊT (garde-fou) : {exc}")
+                result.stop_reason = "guard"
+                result.error = str(exc)
+                return result
+            except DuplicatePayloadError as exc:
+                self._log(f"ARRÊT (payload répété) : {exc}")
+                result.stop_reason = "duplicate_payload"
+                result.error = str(exc)
+                return result
+
             result.iterations.append(iteration)
             if iteration.step.is_finish:
                 result.stop_reason = "finish"
                 result.conclusion = iteration.step.conclusion
+                return result
+
+            if patience_exceeded(self.scratchpad, self._config.patience):
+                self._log(
+                    f"ARRÊT (patience) : aucun finding depuis "
+                    f"{self.scratchpad.iterations_since_last_finding()} itération(s)"
+                )
+                result.stop_reason = "patience"
                 return result
         result.stop_reason = "max_iterations"
         return result
@@ -182,6 +223,8 @@ def main(argv: list[str]) -> int:
     print(f"Arrêt : {result.stop_reason}")
     if result.conclusion:
         print(f"Conclusion : {result.conclusion}")
+    if result.error:
+        print(f"Détail : {result.error}")
     print(f"{len(result.findings)} finding(s) sur {len(result.iterations)} itération(s)")
     return 0
 
