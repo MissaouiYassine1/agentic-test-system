@@ -12,7 +12,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_URL = os.getenv("TARGET_BASE_URL", "http://127.0.0.1:3000")
-GROUND_TRUTH = Path("data/ground_truth/challenges.json")
+GROUND_TRUTH = (
+    Path(__file__).resolve().parents[1] / "data" / "ground_truth" / "challenges.json"
+)
 
 
 def test_target_url_is_local_only():
@@ -22,6 +24,10 @@ def test_target_url_is_local_only():
 
 
 def test_ground_truth_file_is_valid():
+    assert GROUND_TRUTH.exists(), (
+        f"{GROUND_TRUTH} est absent : il doit être versionné dans git "
+        "(git add -f data/ground_truth/challenges.json)."
+    )
     data = json.loads(GROUND_TRUTH.read_text(encoding="utf-8"))
     assert data["juice_shop_version"]
     assert len(data["challenges"]) > 0
