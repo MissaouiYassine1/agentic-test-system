@@ -8,12 +8,12 @@ Ollama (modèle local), aucun prix n'est connu : l'estimation vaut 0.0,
 ce qui reflète honnêtement l'absence de coût par appel d'un modèle local.
 """
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 
+from aitest.agent.config import AgentConfig
 from aitest.llm.journal import JOURNAL_PATH, read_calls
 
 load_dotenv()
@@ -46,12 +46,13 @@ class Budget:
     steps_used: int = 0
 
     @classmethod
+    def from_config(cls, config: AgentConfig, run_id: str) -> "Budget":
+        return cls(max_steps=config.max_steps, max_cost_usd=config.max_cost_usd, run_id=run_id)
+
+    @classmethod
     def from_env(cls, run_id: str) -> "Budget":
-        return cls(
-            max_steps=int(os.getenv("MAX_STEPS", "20")),
-            max_cost_usd=float(os.getenv("MAX_COST_USD", "1.00")),
-            run_id=run_id,
-        )
+        # AgentConfig est la source unique de MAX_STEPS et MAX_COST_USD.
+        return cls.from_config(AgentConfig.from_env(), run_id)
 
     def check_before_step(self) -> None:
         if self.steps_used >= self.max_steps:

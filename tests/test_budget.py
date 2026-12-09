@@ -1,4 +1,5 @@
 from aitest.agent.budget import Budget, BudgetExceeded, cost_so_far, estimate_cost_usd
+from aitest.agent.config import AgentConfig
 from aitest.llm.journal import LLMCall, append_call, utc_now
 
 
@@ -28,3 +29,15 @@ def test_budget_raises_once_step_limit_reached():
         assert False, "aurait dû lever BudgetExceeded"
     except BudgetExceeded:
         pass
+
+
+def test_budget_from_config_uses_config_limits():
+    budget = Budget.from_config(AgentConfig(max_steps=3, max_cost_usd=0.5), run_id="r")
+    assert (budget.max_steps, budget.max_cost_usd, budget.run_id) == (3, 0.5, "r")
+
+
+def test_budget_from_env_reads_the_same_variables_as_before(monkeypatch):
+    monkeypatch.setenv("MAX_STEPS", "7")
+    monkeypatch.setenv("MAX_COST_USD", "2.5")
+    budget = Budget.from_env(run_id="r")
+    assert (budget.max_steps, budget.max_cost_usd) == (7, 2.5)
