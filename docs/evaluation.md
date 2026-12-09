@@ -9,6 +9,7 @@
 | Précision / FP de l'agent (phase 8.1) | Jugement heuristique vs oracle, par catégorie | Faible — échantillon de 3 catégories |
 | Recoupement agent vs ZAP (phase 8.2) | Comparaison (catégorie, endpoint) | Moyenne |
 | Reproductibilité (phase 8.3) | N exécutions indépendantes | Dépend de N |
+| Comparaison des profils de décodage et des modes (phase 10.11) | N runs par combinaison, rappel de l'oracle | Faible à moyenne — N petit, rappel au pas de 1/37 (section 8) |
 
 ## 2. Résultats (à compléter)
 
@@ -19,6 +20,7 @@
 - Coût total : $0.00 (Ollama, modèle local)
 - TP/FP/FN/TN (catégories) : ____
 - Recoupement agent vs ZAP : ____ communs, ____ agent seul, ____ ZAP seul
+- Décodage et mode (greedy vs échantillonnage, linéaire vs ReAct) : voir la section 8.
 
 **Note sur le rappel ZAP = 0/37 :** ZAP en configuration par défaut (sans
 contexte d'authentification) ne suit pas les parcours connectés que
@@ -85,3 +87,118 @@ qu'utilisateur A, donc un refus ne prouve pas l'absence de faille IDOR
 demanderait une boucle en deux étapes (connexion, puis tentative sur un
 ID différent), hors du périmètre actuel de l'agent -- piste
 d'amélioration à citer en section 7.
+
+## 8. Plan d'expériences : décodage et mode de l'agent (phase 10.11)
+
+Cette section décrit COMMENT comparer les réglages ; les chiffres sont à
+reporter depuis `data/eval/sweep.md` après le lancement (aucun résultat
+n'est inscrit ici tant qu'il n'a pas été mesuré).
+
+### 8.1 Questions posées
+
+1. **Effet du décodage** : à mode fixé, un décodage greedy
+   (`temperature=0, top_k=1`) trouve-t-il plus, moins ou autant de failles
+   qu'un échantillonnage (`balanced` : `temperature=0.7, top_k=40, top_p=0.9`) ?
+   Et surtout : le résultat est-il plus *reproductible* (écart-type du
+   rappel plus faible) ?
+2. **Effet du mode** : à décodage fixé, la boucle ReAct (un payload à la
+   fois, avec observation) fait-elle mieux que la boucle linéaire (un lot de
+   payloads par technique), et à quel coût en durée ?
+
+### 8.2 Plan
+
+| Expérience | Mode | Profil | Ce qu'elle isole |
+|---|---|---|---|
+| `linear-greedy` | linéaire | greedy | **référence** des deux comparaisons |
+| `linear-balanced` | linéaire | balanced | effet du décodage, boucle linéaire |
+| `react-greedy` | ReAct | greedy | effet du mode, décodage déterministe |
+| `react-balanced` | ReAct | balanced | effet du mode, échantillonnage ; effet du décodage en ReAct |
+
+Chaque expérience = N runs indépendants (cible remise à zéro avant chacun),
+N = 3 par défaut, 10 au maximum. Les profils sont nommés
+(`aitest.llm.base.PROFILES`) : une combinaison doit pouvoir être rejouée à
+l'identique, ce qui exclut des valeurs libres. Le profil `creative` peut
+s'ajouter en argument, au prix de 3 runs de plus par mode.
+
+```bash
+python -m aitest.eval.sweep                      # plan par défaut : 4 x 3 = 12 runs
+python -m aitest.eval.sweep 5 linear,react greedy,balanced,creative
+```
+
+Prérequis : Docker, Ollama et le modèle téléchargé (comme pour
+`aitest.agent.run_n`). Compter plusieurs heures : le résultat est écrit
+après chaque expérience, un arrêt n'efface pas ce qui est déjà mesuré.
+`pytest -m "not integration"` couvre toute la logique d'analyse avec un
+exécuteur factice, sans rien lancer.
+
+Une seule expérience, sans le plan complet :
+`python -m aitest.agent.run_n 3 react greedy` (écrit
+`data/eval/reproducibility.json`).
+
+### 8.3 Lecture des résultats
+
+`data/eval/sweep.json` contient les runs individuels, le résumé de chaque
+expérience et les comparaisons ; `data/eval/sweep.md` le même contenu en
+tableaux. Pour chaque paire comparée :
+
+- **Δ rappel** : rappel moyen de l'expérience « vers » moins celui de
+  l'expérience « de » (la référence).
+- **Bruit** : le plus grand des deux écarts-types du rappel.
+- **Verdict** : *meilleur* / *moins bon* si |Δ| dépasse le bruit,
+  *dans le bruit* sinon, *identique* si les moyennes sont égales,
+  *indéterminé* si N < 2.
+
+Ce verdict est une **heuristique de lecture**, pas un test statistique :
+avec N = 3, il dit « cet écart vaut la peine d'être confirmé avec plus de
+runs », jamais « cet écart est prouvé ».
+
+### 8.4 Résultats (à compléter)
+
+| Expérience | N | Rappel moyen | Écart-type | Findings (moy.) | Durée moy. (s) | Budget épuisé |
+|---|---|---|---|---|---|---|
+| `linear-greedy` | ___ | ____ | ____ | ____ | ____ | ____ |
+| `linear-balanced` | ___ | ____ | ____ | ____ | ____ | ____ |
+| `react-greedy` | ___ | ____ | ____ | ____ | ____ | ____ |
+| `react-balanced` | ___ | ____ | ____ | ____ | ____ | ____ |
+
+- Effet du décodage (linéaire) : ____ ; (ReAct) : ____
+- Effet du mode (greedy) : ____ ; (balanced) : ____
+- Reproductibilité : le greedy a-t-il un écart-type plus faible que
+  `balanced` ? ____
+
+### 8.5 Ce qui limite ces comparaisons
+
+- **Granularité** : le rappel est un nombre de challenges résolus sur 37
+  (un challenge = 0.027). Un écart d'un seul challenge est la plus petite
+  différence observable, et la plus fragile.
+- **N petit** : 3 runs donnent une estimation grossière de l'écart-type ;
+  deux expériences dont les moyennes diffèrent peu ne sont pas
+  distinguables.
+- **Greedy ≠ déterministe de bout en bout** : `temperature=0, top_k=1`
+  supprime le hasard du choix des tokens, pas tout le reste (calcul
+  flottant sur GPU, état de la cible, ordre des réponses). Un écart-type
+  nul pour le greedy serait un résultat à constater, pas à supposer.
+- **Le mode n'est pas le seul changement** : la boucle linéaire exécute un
+  lot de payloads par technique, la boucle ReAct un payload par itération
+  avec ses propres garde-fous (`max_iterations`, `patience`). Pour une même
+  valeur de `MAX_STEPS`, les deux modes ne dépensent pas leur budget de la
+  même façon : l'écart mesuré est celui de la boucle entière, pas du seul
+  raisonnement ReAct.
+- **Un seul modèle** (voir section 4) : les conclusions valent pour
+  `llama3.1:8b`, pas pour les LLM en général.
+- **Un seul jeu de paramètres d'agent** : `AgentConfig` vient du `.env` et
+  est identique d'une expérience à l'autre ; en changer (budget, patience)
+  est une autre expérience, à ne pas mélanger avec celle-ci.
+- **Fichiers par run réécrits** : `agent_repro_<i>_*` est écrasé par
+  chaque expérience ; seul `sweep.json` garde l'ensemble.
+
+### 8.6 Lien avec l'interface
+
+Les réglages de l'interface (mode, profil, `temperature`, `top_k`, `top_p`,
+`seed`, paramètres de l'agent) servent à lancer *un* run à la main et à le
+comparer visuellement. Le plan ci-dessus est volontairement hors interface :
+un plan d'expériences long doit rester rejouable en ligne de commande, avec
+des profils nommés. Le fichier `data/agent/<run>_config.json` conserve, pour
+chaque run, le mode, le modèle, le décodage réellement envoyé à Ollama et la
+configuration de l'agent : c'est lui qui permet de relire un résultat sans
+deviner comment il a été produit.
