@@ -1,0 +1,674 @@
+{
+  "zap_version": "2.17.1",
+  "mode": "full",
+  "alerts": [
+    {
+      "pluginid": "10038",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "riskcode": "2",
+      "confidence": "3",
+      "cweid": "693",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/coupons_2013.md.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/eastere.gg",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/sitemap.xml",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "10049",
+      "name": "Storable and Cacheable Content",
+      "riskcode": "0",
+      "confidence": "2",
+      "cweid": "524",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "10049",
+      "name": "Storable but Non-Cacheable Content",
+      "riskcode": "0",
+      "confidence": "2",
+      "cweid": "524",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        },
+        {
+          "uri": "http://juice-shop:3000/assets/public/favicon_js.ico",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        },
+        {
+          "uri": "http://juice-shop:3000/chunk-DBPdFzgj.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        },
+        {
+          "uri": "http://juice-shop:3000/polyfills.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        },
+        {
+          "uri": "http://juice-shop:3000/rolldown-runtime-BoHGiXSq.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        }
+      ]
+    },
+    {
+      "pluginid": "10095",
+      "name": "Backup File Disclosure",
+      "riskcode": "2",
+      "confidence": "2",
+      "cweid": "530",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_amd_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_amd_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_arm_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_arm_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_macos_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_macos_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_windows_64.exe.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_windows_64.exe.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_amd_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_amd_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_arm_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_arm_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_macos_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_macos_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_windows_64.exe.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_windows_64.exe.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_linux_amd_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_linux_amd_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_linux_arm_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_linux_arm_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_macos_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_macos_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_windows_64.exe.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine%20-%20Copy/juicy_malware_windows_64.exe.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.bac",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.bac",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.backup",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.backup",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.bak",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.jar",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.jar",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.log",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.log",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.old",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.old",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.swp",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.swp",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.tar",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.tar",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.zip",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.zip",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine.~bk",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine.~bk",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantinebackup",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantinebackup",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_linux_amd_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_linux_amd_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_linux_arm_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_linux_arm_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_macos_64.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_macos_64.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_windows_64.exe.url",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantinebackup/juicy_malware_windows_64.exe.url",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/quarantine~",
+          "method": "GET",
+          "param": "",
+          "attack": "http://juice-shop:3000/ftp/quarantine~",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "10098",
+      "name": "Cross-Domain Misconfiguration",
+      "riskcode": "2",
+      "confidence": "2",
+      "cweid": "264",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/assets/public/favicon_js.ico",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/chunk-DBPdFzgj.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/polyfills.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        }
+      ]
+    },
+    {
+      "pluginid": "10104",
+      "name": "User Agent Fuzzer",
+      "riskcode": "0",
+      "confidence": "2",
+      "cweid": "0",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/assets",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets/public",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets/public",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets/public",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "10109",
+      "name": "Modern Web Application",
+      "riskcode": "0",
+      "confidence": "2",
+      "cweid": "-1",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
+        },
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
+        },
+        {
+          "uri": "http://juice-shop:3000/juice-shop/build/routes/fileServer.js:52:13",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
+        },
+        {
+          "uri": "http://juice-shop:3000/juice-shop/node_modules/express/lib/router/layer.js:95:5",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
+        },
+        {
+          "uri": "http://juice-shop:3000/sitemap.xml",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
+        }
+      ]
+    },
+    {
+      "pluginid": "10110",
+      "name": "Dangerous JS Functions",
+      "riskcode": "1",
+      "confidence": "1",
+      "cweid": "749",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/chunk-ChpS9ZCw.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "bypassSecurityTrustHtml("
+        },
+        {
+          "uri": "http://juice-shop:3000/main.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "bypassSecurityTrustHtml("
+        }
+      ]
+    },
+    {
+      "pluginid": "40038",
+      "name": "Bypassing 403",
+      "riskcode": "2",
+      "confidence": "2",
+      "cweid": "348",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/coupons_2013.md.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/coupons_2013.md.bak",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/eastere.gg",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/eastere.gg",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/encrypt.pyc",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/encrypt.pyc",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/package-lock.json.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/package-lock.json.bak",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/package.json.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/package.json.bak",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/%2e/ftp/suspicious_errors.yml",
+          "method": "GET",
+          "param": "",
+          "attack": "/%2e/ftp/suspicious_errors.yml",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "40040",
+      "name": "CORS Misconfiguration",
+      "riskcode": "2",
+      "confidence": "3",
+      "cweid": "942",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "",
+          "attack": "origin: http://X90oTsbr.com",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "",
+          "attack": "origin: http://X90oTsbr.com",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets",
+          "method": "GET",
+          "param": "",
+          "attack": "origin: http://X90oTsbr.com",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/coupons_2013.md.bak",
+          "method": "GET",
+          "param": "",
+          "attack": "origin: http://X90oTsbr.com",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp/encrypt.pyc",
+          "method": "GET",
+          "param": "",
+          "attack": "origin: http://X90oTsbr.com",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "90004",
+      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+      "riskcode": "1",
+      "confidence": "2",
+      "cweid": "693",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "Cross-Origin-Embedder-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "Cross-Origin-Embedder-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp",
+          "method": "GET",
+          "param": "Cross-Origin-Embedder-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/juice-shop/build/routes/fileServer.js:52:13",
+          "method": "GET",
+          "param": "Cross-Origin-Embedder-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/sitemap.xml",
+          "method": "GET",
+          "param": "Cross-Origin-Embedder-Policy",
+          "attack": "",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "pluginid": "90004",
+      "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+      "riskcode": "1",
+      "confidence": "2",
+      "cweid": "693",
+      "instances": [
+        {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "Cross-Origin-Opener-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/",
+          "method": "GET",
+          "param": "Cross-Origin-Opener-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/ftp",
+          "method": "GET",
+          "param": "Cross-Origin-Opener-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/juice-shop/build/routes/fileServer.js:52:13",
+          "method": "GET",
+          "param": "Cross-Origin-Opener-Policy",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/sitemap.xml",
+          "method": "GET",
+          "param": "Cross-Origin-Opener-Policy",
+          "attack": "",
+          "evidence": ""
+        }
+      ]
+    }
+  ]
+}
