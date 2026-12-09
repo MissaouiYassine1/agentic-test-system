@@ -147,22 +147,37 @@ Produit `data/baseline/zap_full_alerts.json`, `zap_full_findings.json` et
 ### C. Agent IA
 
 ```powershell
-python -m aitest.agent.run_all
+python -m aitest.agent.run_all [linear|react] [greedy|balanced|creative]
 ```
 
 Remet la cible à zéro, lance l'agent sur les trois techniques
 (`sql_injection`, `broken_access_control`, `broken_authentication`), exporte
 le rapport, puis relève les challenges résolus.
 
+- **mode** (optionnel, défaut `linear`) : `linear` propose un lot de
+  payloads par technique en un seul appel LLM (`loop.py`) ; `react` observe
+  le résultat de chaque tentative avant de décider la suivante, un payload à
+  la fois (`react.py`), avec ses propres garde-fous contre les
+  hallucinations et les boucles sans progrès (`react_guard.py`).
+- **profil** (optionnel) : `greedy`, `balanced` ou `creative` — surcharge le
+  décodage du LLM pour tout le run, quelles que soient les variables
+  `LLM_*` du `.env` (voir `.env.example` pour tous les paramètres
+  disponibles individuellement : `LLM_TEMPERATURE`, `LLM_TOP_K`,
+  `LLM_TOP_P`, `LLM_SEED`...).
+
 Produit `data/agent/agent_run_findings.json` et
-`data/baseline/agent_run_solved.json`. Les appels au LLM sont journalisés
-dans `runs/llm/calls.jsonl`, les preuves d'exécution dans `runs/`.
+`data/agent/agent_run_config.json` (mode, modèle, décodage effectivement
+utilisé, configuration de l'agent — pour pouvoir comparer deux runs entre
+eux) et `data/baseline/agent_run_solved.json`. Les appels au LLM sont
+journalisés dans `runs/llm/calls.jsonl`, les preuves d'exécution dans
+`runs/`.
 
 Un seul run ne prouve rien (un LLM n'est pas déterministe). Pour mesurer la
-**reproductibilité** sur N exécutions (cible remise à zéro à chaque fois) :
+**reproductibilité** sur N exécutions (cible remise à zéro à chaque fois,
+même mode et même profil sur les N) :
 
 ```powershell
-python -m aitest.agent.run_n 3
+python -m aitest.agent.run_n 3 [linear|react] [greedy|balanced|creative]
 ```
 
 ### D. Évaluation

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from dotenv import load_dotenv
 
 from aitest.agent.budget import Budget, BudgetExceeded
+from aitest.agent.config import AgentConfig
 from aitest.agent.generate_by_technique import generate_for_technique
 from aitest.agent.judge import Observation, judge
 from aitest.agent.schema import AttackPayload, AttackPlan
@@ -71,11 +72,20 @@ def build_request(payload: AttackPayload, base_url: str) -> tuple[str, str, dict
 
 
 class Agent:
-    def __init__(self, run_id: str, executor=None, budget: Budget | None = None, verbose: bool = True) -> None:
+    def __init__(
+        self, run_id: str, executor=None, budget: Budget | None = None,
+        llm=None, config: AgentConfig | None = None, verbose: bool = True,
+    ) -> None:
         self._run_id = run_id
         self._base_url = os.getenv("TARGET_BASE_URL", "http://127.0.0.1:3000")
         self._executor = executor or RecordedExecutor(Executor(), run_id=run_id)
-        self._budget = budget or Budget.from_env(run_id=run_id)
+        self._config = config or AgentConfig.from_env()
+        # llm reste None par défaut : generate_for_technique construit alors
+        # son propre LLM par appel (comportement historique, inchangé). Un
+        # llm explicite (run_all.py, phase 10.9) applique le même profil de
+        # décodage à toutes les techniques d'un run.
+        self._llm = llm
+        self._budget = budget or Budget.from_config(self._config, run_id=run_id)
         self._verbose = verbose
 
     def _log(self, message: str) -> None:
@@ -86,7 +96,9 @@ class Agent:
         """Planifier : demande au LLM un lot de payloads. Une étape budgétée."""
         self._budget.check_before_step()
         self._log(f"[{technique}] génération des payloads (appel LLM)...")
-        plan = generate_for_technique(technique, run_id=self._run_id)
+        plan = generate_for_technique(
+            technique, run_id=self._run_id, llm=self._llm, config=self._config,
+        )
         self._budget.record_step()
         self._log(f"[{technique}] {len(plan.payloads)} payload(s) généré(s)")
         return plan

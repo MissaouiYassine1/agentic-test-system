@@ -5,6 +5,7 @@ Usage :  python -m aitest.agent.generate_by_technique <technique>
 
 import sys
 
+from aitest.agent.config import AgentConfig
 from aitest.agent.prompts import TECHNIQUE_PROMPTS
 from aitest.agent.schema import AttackPlan
 from aitest.agent.structured import StructuredGenerationError, generate_validated
@@ -12,7 +13,15 @@ from aitest.agent.targets import TECHNIQUE_TARGETS, expected_parameter, format_t
 from aitest.llm.factory import create_llm
 
 
-def generate_for_technique(technique: str, run_id: str | None = None) -> AttackPlan:
+def generate_for_technique(
+    technique: str, run_id: str | None = None,
+    llm=None, config: AgentConfig | None = None,
+) -> AttackPlan:
+    """llm et config sont optionnels, pour ne rien changer par défaut
+    (un nouveau LLM via create_llm(), max_retries/bump par défaut) :
+    run_all.py (phase 10.9) les fournit pour que le profil de décodage et
+    la configuration de l'agent choisis pour tout le run s'appliquent
+    aussi à la génération de plans, pas seulement à la boucle ReAct."""
     if technique not in TECHNIQUE_PROMPTS:
         raise ValueError(
             f"Technique inconnue : {technique!r}. Choix : {', '.join(TECHNIQUE_PROMPTS)}"
@@ -22,9 +31,12 @@ def generate_for_technique(technique: str, run_id: str | None = None) -> AttackP
     targets_text = format_targets(TECHNIQUE_TARGETS[technique])
     user_prompt = template.user_template.format(targets=targets_text)
 
-    llm = create_llm(run_id=run_id or f"generate_{technique}")
+    config = config or AgentConfig.from_env()
+    llm = llm or create_llm(run_id=run_id or f"generate_{technique}")
     plan = generate_validated(
-        llm, AttackPlan, user_prompt, template.system, "submit_attack_plan"
+        llm, AttackPlan, user_prompt, template.system, "submit_attack_plan",
+        max_retries=config.max_retries,
+        retry_temperature_bump=config.retry_temperature_bump,
     )
 
     # Garde-fou : le LLM doit respecter la technique demandée, pas en mélanger

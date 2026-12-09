@@ -61,7 +61,7 @@ def test_run_technique_plans_then_acts_on_every_payload(monkeypatch):
     budget = Budget(max_steps=100, max_cost_usd=100, run_id="test-run-technique")
     agent = Agent(run_id="t", executor=fake_executor, budget=budget)
     monkeypatch.setattr(
-        "aitest.agent.loop.generate_for_technique", lambda technique, run_id: make_plan(2)
+        "aitest.agent.loop.generate_for_technique", lambda technique, run_id, **kwargs: make_plan(2)
     )
 
     steps = agent.run_technique("broken_access_control")
@@ -75,7 +75,7 @@ def test_run_stops_when_step_budget_is_exhausted(monkeypatch):
     budget = Budget(max_steps=2, max_cost_usd=100, run_id="test-budget-stop")
     agent = Agent(run_id="t", executor=fake_executor, budget=budget)
     monkeypatch.setattr(
-        "aitest.agent.loop.generate_for_technique", lambda technique, run_id: make_plan(2)
+        "aitest.agent.loop.generate_for_technique", lambda technique, run_id, **kwargs: make_plan(2)
     )
 
     results, exhausted = agent.run(["broken_access_control", "sql_injection"])
