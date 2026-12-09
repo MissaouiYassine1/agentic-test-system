@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+from aitest.llm.base import SamplingParams
 from aitest.llm.ollama_provider import OllamaProvider
 
 
@@ -50,3 +51,35 @@ def test_complete_maps_token_counts(monkeypatch):
     response = provider.complete("bonjour")
 
     assert (response.input_tokens, response.output_tokens) == (42, 7)
+
+
+def test_complete_sends_only_defined_sampling_options(monkeypatch):
+    provider = OllamaProvider(model="llama3.1:8b")
+    fake_post = MagicMock(return_value=make_response("OK"))
+    monkeypatch.setattr("aitest.llm.ollama_provider.httpx.post", fake_post)
+
+    provider.complete(
+        "bonjour",
+        max_tokens=50,
+        sampling=SamplingParams(temperature=0.2, min_p=0.05, num_ctx=4096, stop=("###",)),
+    )
+
+    _, kwargs = fake_post.call_args
+    assert kwargs["json"]["options"] == {
+        "num_predict": 50,
+        "temperature": 0.2,
+        "min_p": 0.05,
+        "num_ctx": 4096,
+        "stop": ["###"],
+    }
+
+
+def test_complete_without_sampling_sends_only_num_predict(monkeypatch):
+    provider = OllamaProvider(model="llama3.1:8b")
+    fake_post = MagicMock(return_value=make_response("OK"))
+    monkeypatch.setattr("aitest.llm.ollama_provider.httpx.post", fake_post)
+
+    provider.complete("bonjour", max_tokens=50)
+
+    _, kwargs = fake_post.call_args
+    assert kwargs["json"]["options"] == {"num_predict": 50}

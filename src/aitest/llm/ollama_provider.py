@@ -9,9 +9,9 @@ ignoré : Ollama n'a pas de notion d'outil nommé, mais le paramètre est
 conservé pour respecter le contrat LLMProvider commun à tous les
 fournisseurs.
 
-Les paramètres de décodage (température, top-k, top-p, etc.) sont
-transmis via la clé "options" du payload JSON envoyé à /api/chat, exactement
-comme num_predict déjà utilisé.
+Les paramètres de décodage (température, top-k, top-p, num_ctx, stop, etc.)
+sont transmis via la clé "options" du payload JSON envoyé à /api/chat,
+exactement comme num_predict ; SamplingParams.to_options() fait la traduction.
 """
 from typing import Any
 
@@ -31,7 +31,7 @@ class OllamaProvider:
         self, prompt: str, system: str = "", max_tokens: int = 1000,
         sampling: SamplingParams | None = None,
     ) -> LLMResponse:
-        response = self._post(prompt, system, max_tokens, sampling)
+        response = self._post(prompt, system, max_tokens, sampling=sampling)
         data = response.json()
         return LLMResponse(
             text=data["message"]["content"],
@@ -61,23 +61,11 @@ class OllamaProvider:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": prompt})
 
-        # Construire le dict "options" : on ne conserve que les champs
-        # non-None, de sorte que sampling=None ne modifie pas le options
-        # actuel (non-régression). Voir le test ci-dessous.
+        # Construire le dict "options" : seuls les champs définis (non-None)
+        # sont envoyés, de sorte que sampling=None ne modifie rien (non-régression).
         options: dict[str, Any] = {"num_predict": max_tokens}
         if sampling is not None:
-            if sampling.temperature is not None:
-                options["temperature"] = sampling.temperature
-            if sampling.top_k is not None:
-                options["top_k"] = sampling.top_k
-            if sampling.top_p is not None:
-                options["top_p"] = sampling.top_p
-            if sampling.min_p is not None:
-                options["min_p"] = sampling.min_p
-            if sampling.seed is not None:
-                options["seed"] = sampling.seed
-            if sampling.repeat_penalty is not None:
-                options["repeat_penalty"] = sampling.repeat_penalty
+            options.update(sampling.to_options())
 
         payload = {
             "model": self.model,

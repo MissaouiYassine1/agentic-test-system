@@ -99,18 +99,7 @@ class LoggedLLM:
         sampling: SamplingParams | None = None,
     ) -> None:
         # Seuls les paramètres effectivement envoyés (non-None) sont journalisés.
-        sampling_used = {}
-        if sampling is not None:
-            sampling_used = {
-                k: v for k, v in {
-                    "temperature": sampling.temperature,
-                    "top_k": sampling.top_k,
-                    "top_p": sampling.top_p,
-                    "min_p": sampling.min_p,
-                    "seed": sampling.seed,
-                    "repeat_penalty": sampling.repeat_penalty,
-                }.items() if v is not None
-            }
+        sampling_used = sampling.to_options() if sampling is not None else {}
         append_call(
             LLMCall(
                 timestamp=utc_now(), run_id=self._run_id, provider=self.name,

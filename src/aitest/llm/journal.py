@@ -7,6 +7,7 @@ clé d'API.
 
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -29,7 +30,7 @@ class LLMCall(BaseModel):
     # Paramètres de décodage réellement envoyés (seulement les non-None).
     # Valeur par défaut {} : les anciennes lignes du journal, écrites avant
     # ce champ, restent lisibles par read_calls().
-    sampling: dict[str, float | int] = {}
+    sampling: dict[str, Any] = {}
 
 
 def utc_now() -> str:
