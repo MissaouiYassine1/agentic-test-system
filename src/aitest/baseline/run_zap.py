@@ -35,9 +35,24 @@ def compose(*args: str) -> subprocess.CompletedProcess:
 
 
 def reset_target(timeout_s: int = 90) -> None:
-    """Repart d'une cible neuve (aucun challenge résolu) et attend qu'elle réponde."""
+    """Repart d'une cible neuve (aucun challenge résolu) et attend qu'elle réponde.
+
+    Si `docker compose up` échoue (ex: port déjà utilisé par un autre
+    conteneur), on lève IMMÉDIATEMENT plutôt que de continuer à attendre
+    une cible qui ne viendra jamais de ce côté : sans ce contrôle, la
+    cible qui finit par répondre (si une autre instance de Juice Shop
+    tourne déjà sur le même port, lancée manuellement par exemple) n'est
+    pas celle que compose vient de démarrer, et donc pas forcément neuve
+    -- ce qui casse silencieusement la garantie "cible remise à zéro".
+    """
     compose("down")
-    compose("up", "-d", "juice-shop")
+    result = compose("up", "-d", "juice-shop")
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"`docker compose up` a échoué (code {result.returncode}) -- voir le "
+            "message Docker ci-dessus. Cause fréquente : le port 3000 est déjà "
+            "utilisé par un autre conteneur Juice Shop (`docker ps`, puis l'arrêter)."
+        )
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         try:
