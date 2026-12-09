@@ -1,0 +1,802 @@
+[
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "-1",
+    "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "-1",
+    "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "Cross-Origin-Embedder-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "Cross-Origin-Embedder-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "Cross-Origin-Opener-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "Cross-Origin-Opener-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/coupons_2013.md.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/eastere.gg",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/encrypt.pyc",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/package-lock.json.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/package.json.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/%2e/ftp/suspicious_errors.yml",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "348",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets",
+    "parameter": "Header User-Agent",
+    "severity": "info",
+    "cwe": "0",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets",
+    "parameter": "Header User-Agent",
+    "severity": "info",
+    "cwe": "0",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public",
+    "parameter": "Header User-Agent",
+    "severity": "info",
+    "cwe": "0",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public",
+    "parameter": "Header User-Agent",
+    "severity": "info",
+    "cwe": "0",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public",
+    "parameter": "Header User-Agent",
+    "severity": "info",
+    "cwe": "0",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public/favicon_js.ico",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public/favicon_js.ico",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/chunk-ChpS9ZCw.js",
+    "parameter": "",
+    "severity": "low",
+    "cwe": "749",
+    "evidence": "bypassSecurityTrustHtml("
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/chunk-DBPdFzgj.js",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/chunk-DBPdFzgj.js",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp",
+    "parameter": "Cross-Origin-Embedder-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp",
+    "parameter": "Cross-Origin-Opener-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/coupons_2013.md.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/coupons_2013.md.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/eastere.gg",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/encrypt.pyc",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(2)",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_amd_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_linux_arm_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_macos_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(2)/juicy_malware_windows_64.exe.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(3)",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_amd_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_linux_arm_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_macos_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy%20(3)/juicy_malware_windows_64.exe.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy/juicy_malware_linux_amd_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy/juicy_malware_linux_arm_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy/juicy_malware_macos_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine%20-%20Copy/juicy_malware_windows_64.exe.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.bac",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.backup",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.bak",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.jar",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.log",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.old",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.swp",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.tar",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.zip",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine.~bk",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantinebackup",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantinebackup/juicy_malware_linux_amd_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantinebackup/juicy_malware_linux_arm_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantinebackup/juicy_malware_macos_64.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantinebackup/juicy_malware_windows_64.exe.url",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/ftp/quarantine~",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "530",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/juice-shop/build/routes/fileServer.js:52:13",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "-1",
+    "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/juice-shop/build/routes/fileServer.js:52:13",
+    "parameter": "Cross-Origin-Embedder-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/juice-shop/build/routes/fileServer.js:52:13",
+    "parameter": "Cross-Origin-Opener-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/juice-shop/node_modules/express/lib/router/layer.js:95:5",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "-1",
+    "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/main.js",
+    "parameter": "",
+    "severity": "low",
+    "cwe": "749",
+    "evidence": "bypassSecurityTrustHtml("
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/polyfills.js",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/polyfills.js",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/robots.txt",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/robots.txt",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/rolldown-runtime-BoHGiXSq.js",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/sitemap.xml",
+    "parameter": "",
+    "severity": "info",
+    "cwe": "-1",
+    "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-te"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/sitemap.xml",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/sitemap.xml",
+    "parameter": "Cross-Origin-Embedder-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/sitemap.xml",
+    "parameter": "Cross-Origin-Opener-Policy",
+    "severity": "low",
+    "cwe": "693",
+    "evidence": ""
+  }
+]
