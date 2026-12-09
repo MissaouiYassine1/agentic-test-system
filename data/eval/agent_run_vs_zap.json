@@ -2,8 +2,8 @@
   "common": [],
   "agent_only": [
     [
-      "Broken Access Control",
-      "/api/Feedbacks"
+      "Injection",
+      "/rest/products/search"
     ]
   ],
   "zap_only": [
@@ -65,11 +65,7 @@
     ],
     [
       "Other",
-      "/ftp/eastere.gg"
-    ],
-    [
-      "Other",
-      "/ftp/encrypt.pyc"
+      "/ftp/package.json.bak"
     ],
     [
       "Other",
@@ -201,15 +197,11 @@
     ],
     [
       "Other",
-      "/juice-shop/node_modules/express/lib/router/layer.js:95:5"
+      "/juice-shop/node_modules/express/lib/router/index.js:365:14"
     ],
     [
       "Other",
       "/main.js"
-    ],
-    [
-      "Other",
-      "/polyfills.js"
     ],
     [
       "Other",
@@ -218,6 +210,10 @@
     [
       "Other",
       "/rolldown-runtime-BoHGiXSq.js"
+    ],
+    [
+      "Other",
+      "/scripts.js"
     ],
     [
       "Other",

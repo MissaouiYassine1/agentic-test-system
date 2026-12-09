@@ -31,7 +31,7 @@
           "evidence": ""
         },
         {
-          "uri": "http://juice-shop:3000/ftp/eastere.gg",
+          "uri": "http://juice-shop:3000/ftp/package.json.bak",
           "method": "GET",
           "param": "",
           "attack": "",
@@ -70,6 +70,13 @@
       "cweid": "524",
       "instances": [
         {
+          "uri": "http://juice-shop:3000",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "max-age=0"
+        },
+        {
           "uri": "http://juice-shop:3000/",
           "method": "GET",
           "param": "",
@@ -85,13 +92,6 @@
         },
         {
           "uri": "http://juice-shop:3000/chunk-DBPdFzgj.js",
-          "method": "GET",
-          "param": "",
-          "attack": "",
-          "evidence": "max-age=0"
-        },
-        {
-          "uri": "http://juice-shop:3000/polyfills.js",
           "method": "GET",
           "param": "",
           "attack": "",
@@ -354,21 +354,21 @@
           "evidence": "Access-Control-Allow-Origin: *"
         },
         {
-          "uri": "http://juice-shop:3000/chunk-DBPdFzgj.js",
-          "method": "GET",
-          "param": "",
-          "attack": "",
-          "evidence": "Access-Control-Allow-Origin: *"
-        },
-        {
-          "uri": "http://juice-shop:3000/polyfills.js",
-          "method": "GET",
-          "param": "",
-          "attack": "",
-          "evidence": "Access-Control-Allow-Origin: *"
-        },
-        {
           "uri": "http://juice-shop:3000/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/rolldown-runtime-BoHGiXSq.js",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "uri": "http://juice-shop:3000/scripts.js",
           "method": "GET",
           "param": "",
           "attack": "",
@@ -387,6 +387,13 @@
           "uri": "http://juice-shop:3000/assets",
           "method": "GET",
           "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://juice-shop:3000/assets",
+          "method": "GET",
+          "param": "Header User-Agent",
           "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
           "evidence": ""
         },
@@ -395,13 +402,6 @@
           "method": "GET",
           "param": "Header User-Agent",
           "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
-          "evidence": ""
-        },
-        {
-          "uri": "http://juice-shop:3000/assets/public",
-          "method": "GET",
-          "param": "Header User-Agent",
-          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
           "evidence": ""
         },
         {
@@ -449,7 +449,7 @@
           "evidence": "<script>\n    window.addEventListener(\"load\", function(){\n      window.cookieconsent.initialise({\n        \"palette\": {\n          \"popup\": { \"background\": \"var(--theme-primary)\", \"text\": \"var(--theme-text)\" },\n          \"button\": { \"background\": \"var(--theme-accent)\", \"text\": \"var(--theme-text)\" }\n        },\n        \"theme\": \"classic\",\n        \"position\": \"bottom-right\",\n        \"content\": { \"message\": \"This website uses fruit cookies to ensure you get the juiciest tracking experience.\", \"dismiss\": \"Me want it!\", \"link\": \"But me wait!\", \"href\": \"https://www.youtube.com/watch?v=9PnbKL3wuH4\" }\n      })});\n  </script>"
         },
         {
-          "uri": "http://juice-shop:3000/juice-shop/node_modules/express/lib/router/layer.js:95:5",
+          "uri": "http://juice-shop:3000/juice-shop/node_modules/express/lib/router/index.js:365:14",
           "method": "GET",
           "param": "",
           "attack": "",
@@ -549,35 +549,35 @@
           "uri": "http://juice-shop:3000",
           "method": "GET",
           "param": "",
-          "attack": "origin: http://X90oTsbr.com",
+          "attack": "origin: http://8s1JEJlH.com",
           "evidence": ""
         },
         {
           "uri": "http://juice-shop:3000/",
           "method": "GET",
           "param": "",
-          "attack": "origin: http://X90oTsbr.com",
+          "attack": "origin: http://8s1JEJlH.com",
           "evidence": ""
         },
         {
           "uri": "http://juice-shop:3000/assets",
           "method": "GET",
           "param": "",
-          "attack": "origin: http://X90oTsbr.com",
+          "attack": "origin: http://8s1JEJlH.com",
           "evidence": ""
         },
         {
-          "uri": "http://juice-shop:3000/ftp/coupons_2013.md.bak",
+          "uri": "http://juice-shop:3000/assets/public/favicon_js.ico",
           "method": "GET",
           "param": "",
-          "attack": "origin: http://X90oTsbr.com",
+          "attack": "origin: http://8s1JEJlH.com",
           "evidence": ""
         },
         {
-          "uri": "http://juice-shop:3000/ftp/encrypt.pyc",
+          "uri": "http://juice-shop:3000/chunk-DBPdFzgj.js",
           "method": "GET",
           "param": "",
-          "attack": "origin: http://X90oTsbr.com",
+          "attack": "origin: http://8s1JEJlH.com",
           "evidence": ""
         }
       ]

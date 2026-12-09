@@ -1,13 +1,23 @@
 [
   {
     "source": "agent",
-    "category": "Broken Authentication",
-    "method": "POST",
-    "endpoint": "/api/Users",
-    "parameter": "email",
-    "severity": "low",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
     "cwe": "",
-    "evidence": "HTTP 201 : compte créé sans rejet du mot de passe ('admin@example.com')"
+    "evidence": "SQLITE_ERROR"
+  },
+  {
+    "source": "agent",
+    "category": "Injection",
+    "method": "GET",
+    "endpoint": "/rest/products/search",
+    "parameter": "q",
+    "severity": "high",
+    "cwe": "",
+    "evidence": "SQLITE_ERROR"
   },
   {
     "source": "agent",

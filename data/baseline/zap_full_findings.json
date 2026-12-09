@@ -45,6 +45,16 @@
     "method": "GET",
     "endpoint": "/",
     "parameter": "",
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/",
+    "parameter": "",
     "severity": "medium",
     "cwe": "693",
     "evidence": ""
@@ -213,7 +223,7 @@
     "source": "zap",
     "category": "Other",
     "method": "GET",
-    "endpoint": "/assets/public",
+    "endpoint": "/assets",
     "parameter": "Header User-Agent",
     "severity": "info",
     "cwe": "0",
@@ -258,6 +268,16 @@
     "severity": "info",
     "cwe": "524",
     "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/assets/public/favicon_js.ico",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
   },
   {
     "source": "zap",
@@ -275,9 +295,9 @@
     "method": "GET",
     "endpoint": "/chunk-DBPdFzgj.js",
     "parameter": "",
-    "severity": "medium",
-    "cwe": "264",
-    "evidence": "Access-Control-Allow-Origin: *"
+    "severity": "info",
+    "cwe": "524",
+    "evidence": "max-age=0"
   },
   {
     "source": "zap",
@@ -285,9 +305,9 @@
     "method": "GET",
     "endpoint": "/chunk-DBPdFzgj.js",
     "parameter": "",
-    "severity": "info",
-    "cwe": "524",
-    "evidence": "max-age=0"
+    "severity": "medium",
+    "cwe": "942",
+    "evidence": ""
   },
   {
     "source": "zap",
@@ -323,30 +343,10 @@
     "source": "zap",
     "category": "Other",
     "method": "GET",
-    "endpoint": "/ftp/coupons_2013.md.bak",
-    "parameter": "",
-    "severity": "medium",
-    "cwe": "942",
-    "evidence": ""
-  },
-  {
-    "source": "zap",
-    "category": "Other",
-    "method": "GET",
-    "endpoint": "/ftp/eastere.gg",
+    "endpoint": "/ftp/package.json.bak",
     "parameter": "",
     "severity": "medium",
     "cwe": "693",
-    "evidence": ""
-  },
-  {
-    "source": "zap",
-    "category": "Other",
-    "method": "GET",
-    "endpoint": "/ftp/encrypt.pyc",
-    "parameter": "",
-    "severity": "medium",
-    "cwe": "942",
     "evidence": ""
   },
   {
@@ -693,7 +693,7 @@
     "source": "zap",
     "category": "Other",
     "method": "GET",
-    "endpoint": "/juice-shop/node_modules/express/lib/router/layer.js:95:5",
+    "endpoint": "/juice-shop/node_modules/express/lib/router/index.js:365:14",
     "parameter": "",
     "severity": "info",
     "cwe": "-1",
@@ -708,26 +708,6 @@
     "severity": "low",
     "cwe": "749",
     "evidence": "bypassSecurityTrustHtml("
-  },
-  {
-    "source": "zap",
-    "category": "Other",
-    "method": "GET",
-    "endpoint": "/polyfills.js",
-    "parameter": "",
-    "severity": "medium",
-    "cwe": "264",
-    "evidence": "Access-Control-Allow-Origin: *"
-  },
-  {
-    "source": "zap",
-    "category": "Other",
-    "method": "GET",
-    "endpoint": "/polyfills.js",
-    "parameter": "",
-    "severity": "info",
-    "cwe": "524",
-    "evidence": "max-age=0"
   },
   {
     "source": "zap",
@@ -755,9 +735,29 @@
     "method": "GET",
     "endpoint": "/rolldown-runtime-BoHGiXSq.js",
     "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/rolldown-runtime-BoHGiXSq.js",
+    "parameter": "",
     "severity": "info",
     "cwe": "524",
     "evidence": "max-age=0"
+  },
+  {
+    "source": "zap",
+    "category": "Other",
+    "method": "GET",
+    "endpoint": "/scripts.js",
+    "parameter": "",
+    "severity": "medium",
+    "cwe": "264",
+    "evidence": "Access-Control-Allow-Origin: *"
   },
   {
     "source": "zap",
