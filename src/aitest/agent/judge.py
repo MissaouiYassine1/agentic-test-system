@@ -24,16 +24,44 @@ class Observation:
 
 SQL_ERROR_SIGNATURES = ("SQLITE_ERROR", "SqliteError", "sqlite3.OperationalError")
 
+# Endpoint où une injection SQL réussie ne produit PAS d'erreur visible :
+# une syntaxe comme `' OR 1=1--` dans le champ email renvoie un HTTP 200
+# avec un jeton de session, exactement comme un login légitime. Sans ce
+# second signal, ce juge ratait le cas le plus classique (loginAdminChallenge
+# et consorts), et ne reconnaissait que les erreurs SQL fuitées sur la
+# recherche produits.
+SQLI_LOGIN_ENDPOINT = "/rest/user/login"
+
 
 def judge_sql_injection(observation: Observation) -> Finding | None:
-    """Signal : une erreur SQL a fuité dans la réponse. Limite : une
-    injection réussie SANS erreur visible (contournement booléen
-    silencieux) n'est pas détectée par ce juge."""
+    """Deux signaux distincts, documentés séparément :
+    1. Une erreur SQL a fuité dans la réponse (ex : recherche produits).
+    2. Sur l'endpoint de connexion, un HTTP 200 avec un jeton pour un
+       payload de technique `sql_injection` : la requête a été construite
+       comme une tentative d'injection (voir prompts.py), donc un succès
+       ici signifie un contournement d'authentification par injection,
+       pas une connexion légitime.
+    Limite : une injection booléenne silencieuse sur un AUTRE endpoint
+    (sans erreur et sans jeton) n'est détectée par aucun des deux
+    signaux."""
     body = observation.result.body
+
     match = next((s for s in SQL_ERROR_SIGNATURES if s in body), None)
-    if match is None:
-        return None
-    return _to_finding(observation, Category.INJECTION, evidence=match)
+    if match is not None:
+        return _to_finding(observation, Category.INJECTION, evidence=match)
+
+    if (
+        observation.payload.endpoint == SQLI_LOGIN_ENDPOINT
+        and observation.result.status_code == 200
+        and '"token"' in body
+    ):
+        evidence = (
+            f"HTTP 200 avec jeton via injection SQL sur le login "
+            f"({observation.payload.payload_value!r}) : contournement d'authentification"
+        )
+        return _to_finding(observation, Category.INJECTION, evidence=evidence)
+
+    return None
 
 
 def judge_broken_access_control(observation: Observation) -> Finding | None:

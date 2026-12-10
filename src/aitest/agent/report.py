@@ -25,8 +25,22 @@ class HasFinding(Protocol):
     finding: Finding | None
 
 
+def _dedupe(findings: list[Finding]) -> list[Finding]:
+    """Un agent qui essaie plusieurs variantes du même payload sur le même
+    (catégorie, méthode, endpoint, paramètre) produit souvent le même
+    Finding plusieurs fois (même preuve) : ça gonfle artificiellement le
+    rapport sans ajouter d'information. On garde la première occurrence,
+    qui porte la preuve la plus ancienne."""
+    seen: dict[tuple, Finding] = {}
+    for f in findings:
+        key = (f.category, f.method, f.endpoint, f.parameter)
+        seen.setdefault(key, f)
+    return list(seen.values())
+
+
 def write_report(step_results: list[HasFinding], run_id: str) -> Path:
     findings = [sr.finding for sr in step_results if sr.finding is not None]
+    findings = _dedupe(findings)
     findings.sort(key=lambda f: (f.endpoint, f.method, f.parameter))
 
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)

@@ -66,7 +66,7 @@ def reset_target(timeout_s: int = 90) -> None:
 
 
 def build_command(mode: str) -> list[str]:
-    return [
+    command = [
         "docker", "compose", "--profile", "scan", "run", "--rm", "zap",
         SCRIPTS[mode],
         "-t", ZAP_TARGET,
@@ -74,6 +74,17 @@ def build_command(mode: str) -> list[str]:
         "-J", f"{mode}.json",   # rapport exploitable par un programme
         "-I",                   # ne pas échouer sur de simples avertissements
     ]
+    if mode == "full":
+        # Juice Shop est une SPA Angular : le spider classique ne suit que
+        # les liens présents dans le HTML initial, donc ZAP ne découvre
+        # quasiment aucun appel /rest ou /api (constaté : 0 finding
+        # Injection/Accès/Authentification sur le scan full initial,
+        # seulement des en-têtes manquants et fichiers de sauvegarde).
+        # -j active en plus le spider Ajax, qui exécute le JS et suit les
+        # routes Angular, donc découvre une partie des appels XHR vers
+        # l'API avant le scan actif.
+        command.append("-j")
+    return command
 
 
 def main(argv: list[str]) -> int:

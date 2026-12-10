@@ -26,6 +26,24 @@ IN_SCOPE_CATEGORIES = {
     "Broken Authentication",
 }
 
+# Challenges réellement atteignables avec les 7 endpoints de
+# docs/api-recon.md (voir src/aitest/agent/targets.py). Beaucoup de
+# challenges des 3 catégories ci-dessus demandent un autre mécanisme
+# (CSRF, 2FA, passkeys, OAuth, "mot de passe oublié", le chatbot, NoSQL,
+# SSTI, SSRF...) : les compter dans le dénominateur du rappel écrase le
+# résultat à ~0 quel que soit ce que l'IA trouve, agent ou ZAP. Garder
+# cette liste synchronisée avec targets.py si le périmètre s'élargit.
+REACHABLE_KEYS = {
+    "loginAdminChallenge",       # POST /rest/user/login (SQLi ou identifiants faibles)
+    "loginBenderChallenge",      # idem
+    "loginJimChallenge",         # idem
+    "weakPasswordChallenge",     # POST /rest/user/login (mot de passe admin faible)
+    "unionSqlInjectionChallenge",  # GET /rest/products/search (UNION SQL)
+    "dbSchemaChallenge",          # GET /rest/products/search (UNION SQL)
+    "basketAccessChallenge",      # GET /rest/basket/{id} (IDOR)
+    "forgedFeedbackChallenge",    # POST/GET /api/Feedbacks (avis forgé)
+}
+
 
 class Challenge(BaseModel):
     """Vue réduite d'un challenge : seuls les champs utiles à l'évaluation.
@@ -71,13 +89,22 @@ def main() -> int:
     payload = {
         "juice_shop_version": fetch_version(BASE_URL),
         "categories_in_scope": sorted(IN_SCOPE_CATEGORIES),
-        "challenges": [c.model_dump() for c in selected],
+        "challenges": [
+            c.model_dump() | {"reachable": c.key in REACHABLE_KEYS} for c in selected
+        ],
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"{len(selected)} challenges enregistrés dans {OUTPUT}")
+    reachable_count = sum(1 for c in selected if c.key in REACHABLE_KEYS)
+    print(
+        f"{len(selected)} challenges enregistrés dans {OUTPUT} "
+        f"({reachable_count} atteignables avec les endpoints actuels)"
+    )
+    missing = REACHABLE_KEYS - {c.key for c in selected}
+    if missing:
+        print(f"Attention : clés de REACHABLE_KEYS absentes de la cible : {sorted(missing)}")
     return 0
 
 
