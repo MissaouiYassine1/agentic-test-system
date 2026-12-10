@@ -1,5 +1,42 @@
 # Évaluation : méthode, limites et pistes d'amélioration
 
+## 0. Correctifs appliqués après le premier run (rappel bloqué à 0/37)
+
+Un premier run donnait un rappel de 0/37 pour l'agent **et** pour ZAP, ce
+qui ne disait rien sur la qualité de l'IA. Cause et correctifs :
+
+1. **Dénominateur trop large.** `ground_truth.py` comptait les 37
+   challenges des 3 catégories, alors que nos 7 endpoints n'en rendent
+   atteignables qu'une dizaine (les autres demandent CSRF, 2FA, passkeys,
+   OAuth, le chatbot, NoSQL, SSTI...). → ajout de `REACHABLE_KEYS` et
+   d'un rappel calculé sur ce sous-ensemble (`oracle.py`), le rappel brut
+   sur 37 restant disponible sous `recall_all` pour mémoire.
+2. **Le juge SQLi ratait le cas le plus classique.** Une injection
+   réussie sur `/rest/user/login` ne produit aucune erreur SQL visible :
+   elle renvoie un HTTP 200 avec un jeton, comme une connexion légitime.
+   `judge_sql_injection` ne cherchait que des signatures d'erreur. →
+   ajout d'un second signal (200 + jeton sur l'endpoint de login).
+3. **Findings dupliqués.** L'agent produisait 8 fois le même finding
+   (même preuve) sur `/rest/products/search` : un seul comptait vraiment.
+   → déduplication dans `write_report` (clé : catégorie/méthode/
+   endpoint/paramètre).
+4. **ZAP ne voyait presque aucun endpoint de l'API.** Juice Shop est une
+   SPA Angular : le spider classique ne suit que les liens du HTML
+   initial, donc le scan ne trouvait que des en-têtes manquants et des
+   fichiers `.bak`, aucune alerte Injection/Accès/Authentification. →
+   activation du spider Ajax (`-j`) sur le scan `full`. **Limite connue
+   de ce correctif** : le spider Ajax exécute le JS et suit les routes
+   Angular, mais ne authentifie pas et ne devine pas les appels XHR
+   déclenchés par des actions utilisateur précises (ex : vider un
+   panier). Un scan vraiment comparable à l'agent demanderait un contexte
+   authentifié dans ZAP — non fait ici, à documenter comme limite
+   persistante si le rappel de ZAP reste à 0 après ce correctif.
+
+Ces quatre points doivent être revérifiés sur un nouveau run avant de
+remplir la section 2 ci-dessous : si le rappel agent reste à 0 après
+correctif, le problème est réellement dans le pipeline (prompts,
+exécution) et non plus dans la mesure.
+
 ## 1. Ce que chaque métrique mesure réellement
 
 | Métrique | Source | Fiabilité |

@@ -253,7 +253,7 @@ Prompt de technique ──► LLM (Ollama, sortie JSON validée) ──► Attac
 ├── pyproject.toml            # paquet, pytest, ruff
 ├── requirements.txt          # dépendances figées
 ├── .env.example              # modèle de configuration
-├── .github/workflows/ci.yml  # lint + tests unitaires à chaque push
+├── .github/workflows/ci.yaml # lint + tests unitaires à chaque push
 ├── docs/                     # périmètre, reconnaissance, prompts, évaluation
 ├── data/                     # résultats versionnés (vérité terrain, ZAP, agent, évaluation)
 ├── runs/                     # sorties brutes, journaux, preuves (régénérables, non versionnées)
