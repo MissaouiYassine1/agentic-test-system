@@ -2,6 +2,9 @@
   "label": "agent_repro_2",
   "juice_shop_version": "20.5.0",
   "solved_in_scope": [],
-  "total_in_scope": 37,
-  "recall": 0.0
+  "total_in_scope": 8,
+  "recall": 0.0,
+  "solved_all_in_scope": [],
+  "total_all_in_scope": 37,
+  "recall_all": 0.0
 }

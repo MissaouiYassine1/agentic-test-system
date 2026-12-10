@@ -3,11 +3,7 @@
   "mode": "react",
   "model": "llama3.1:8b",
   "provider": "ollama",
-  "sampling": {
-    "temperature": 0.7,
-    "top_k": 40,
-    "top_p": 0.9
-  },
+  "sampling": {},
   "agent_config": {
     "max_steps": 20,
     "max_cost_usd": 1.0,
