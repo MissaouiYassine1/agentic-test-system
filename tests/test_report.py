@@ -59,3 +59,22 @@ def test_write_report_exports_only_findings_sorted(tmp_path, monkeypatch):
     assert out == tmp_path / "run1_findings.json"
     data = json.loads(out.read_text(encoding="utf-8"))
     assert [f["endpoint"] for f in data] == ["/api/Feedbacks", "/rest/products/search"]
+
+
+def test_write_report_dedupes_identical_findings(tmp_path, monkeypatch):
+    """Plusieurs tentatives qui produisent le même (catégorie, méthode,
+    endpoint, paramètre) ne doivent compter qu'une fois dans le rapport :
+    constaté en pratique (8 findings 'SQLITE_ERROR' identiques sur le même
+    endpoint dans un run réel, agent_run_findings.json)."""
+    import aitest.agent.report as report_module
+    monkeypatch.setattr(report_module, "EXPORT_DIR", tmp_path)
+
+    steps = [
+        make_step("/rest/products/search", with_finding=True),
+        make_step("/rest/products/search", with_finding=True),
+        make_step("/rest/products/search", with_finding=True),
+    ]
+    out = write_report(steps, run_id="run2")
+
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert len(data) == 1

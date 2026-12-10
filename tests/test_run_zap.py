@@ -16,6 +16,19 @@ def test_zap_only_targets_juice_shop(mode):
     assert urlparse(ZAP_TARGET).hostname == "juice-shop"
 
 
+def test_full_scan_enables_ajax_spider_for_spa_coverage():
+    """Juice Shop est une SPA Angular : sans le spider Ajax, ZAP ne
+    découvre quasiment aucun appel /rest ou /api (constaté : scan full
+    initial sans aucun finding Injection/Accès/Authentification)."""
+    assert "-j" in build_command("full")
+
+
+def test_baseline_scan_stays_passive_without_ajax_spider():
+    """La baseline reste rapide et strictement passive (voir README) :
+    pas de spider Ajax dessus."""
+    assert "-j" not in build_command("baseline")
+
+
 def test_reset_target_fails_loudly_when_compose_up_fails(monkeypatch):
     """Sans ce contrôle, un `docker compose up` qui échoue (port déjà pris par un
     autre conteneur Juice Shop, par exemple) passe inaperçu si quelque chose

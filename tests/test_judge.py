@@ -26,6 +26,35 @@ def test_sql_injection_not_detected_without_error():
     assert judge(obs) is None
 
 
+def test_sql_injection_detected_via_login_bypass():
+    """Une injection SQL réussie sur le login ne produit aucune erreur
+    visible : elle renvoie un HTTP 200 avec un jeton, comme une connexion
+    légitime. Sans ce second signal, le juge ratait ce cas (voir
+    loginAdminChallenge, docs/evaluation.md)."""
+    obs = make_observation(
+        "sql_injection", 200, '{"token": "abc"}', endpoint="/rest/user/login"
+    )
+    finding = judge(obs)
+    assert finding is not None
+    assert finding.category is Category.INJECTION
+
+
+def test_sql_injection_login_200_without_token_is_not_a_bypass():
+    """Un simple HTTP 200 sans jeton sur le login (ex : page de connexion
+    chargée) ne doit pas être confondu avec un contournement réussi."""
+    obs = make_observation(
+        "sql_injection", 200, '{"error": "invalid credentials"}', endpoint="/rest/user/login"
+    )
+    assert judge(obs) is None
+
+
+def test_sql_injection_token_on_other_endpoint_is_not_a_bypass():
+    """Le signal 'jeton' n'est un contournement par injection que sur
+    l'endpoint de login lui-même."""
+    obs = make_observation("sql_injection", 200, '{"token": "abc"}', endpoint="/rest/basket/1")
+    assert judge(obs) is None
+
+
 def test_broken_access_control_detected_on_200():
     obs = make_observation("broken_access_control", 200, '{"basket": {}}')
     assert judge(obs).category is Category.BROKEN_ACCESS_CONTROL
