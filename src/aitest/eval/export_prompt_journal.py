@@ -28,15 +28,18 @@ def extract_technique(prompt: str) -> str | None:
     return None
 
 
-KEPT_FIELDS = [
-    "timestamp",
-    "technique",
-    "mode",
-    "system",
-    "prompt",
-    "response",
-    "valid_first_try",
-]
+def _compute_valid_first_try(entry: dict) -> bool:
+    """Détermine si le premier essai a été valide.
+
+    Priority :
+    1. champ `status` existant (ok = valide)
+    2. champ `valid_first_try` existant
+    3. False par défaut
+    """
+    status = entry.get("status")
+    if status is not None:
+        return status == "ok"
+    return bool(entry.get("valid_first_try", False))
 
 
 def main() -> None:
@@ -66,16 +69,19 @@ def main() -> None:
             # Extraire la technique depuis le prompt
             technique = extract_technique(entry.get("prompt", ""))
 
-            # Utiliser valid_first_try tel quel depuis l'entrée
-            valid_first_try = entry.get("valid_first_try", False)
+            # Déterminer valid_first_try (depuis status ou champ existant)
+            valid_first_try = _compute_valid_first_try(entry)
 
             # Filtrer les champs souhaités
             filtered = {
-                k: entry.get(k) for k in KEPT_FIELDS
+                "timestamp": entry.get("timestamp"),
+                "technique": technique,
+                "mode": entry.get("run_id", ""),
+                "system": entry.get("system", ""),
+                "prompt": entry.get("prompt", ""),
+                "response": entry.get("response", ""),
+                "valid_first_try": valid_first_try,
             }
-            # Remplacer technique par la valeur extraite du prompt si disponible
-            if technique is not None:
-                filtered["technique"] = technique
             calls.append(filtered)
 
             if valid_first_try:
