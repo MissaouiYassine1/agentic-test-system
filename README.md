@@ -154,7 +154,7 @@ Remet la cible à zéro, lance l'agent sur les trois techniques
 (`sql_injection`, `broken_access_control`, `broken_authentication`), exporte
 le rapport, puis relève les challenges résolus.
 
-- **mode** (optionnel, défaut `linear`) : `linear` propose un lot de
+- **mode** (optionnel, défaut `react`) : `react` observe-pense-agis, un payload à la fois, avec ses garde-fous ; `linear` propose un lot de payloads par technique, conservé pour la comparaison.
   payloads par technique en un seul appel LLM (`loop.py`) ; `react` observe
   le résultat de chaque tentative avant de décider la suivante, un payload à
   la fois (`react.py`), avec ses propres garde-fous contre les
