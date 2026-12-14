@@ -119,7 +119,7 @@ Juice Shop doit tourner (`docker compose up -d juice-shop`) et Ollama aussi.
 
 > Les durées dépendent de votre machine (surtout du LLM sans GPU et du scan
 > actif de ZAP) : prévoir plusieurs minutes pour les étapes B et C. Chaque
-> étape affiche sa progression.
+> étape affiche sa progression. Le mode \linear\ est conservé pour la comparaison.
 
 ### A. Vérité terrain (challenges Juice Shop du périmètre)
 
