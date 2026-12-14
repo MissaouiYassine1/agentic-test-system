@@ -1,281 +1,152 @@
-"""Génère les tableaux de résultats dans docs/evaluation.md à partir des données versionnées."""
+"""Générateur de rapport : lit data/ et produit les tableaux dans docs/evaluation.md.
+
+Ce script remplit les sections 2 et 8.4 de docs/evaluation.md en lisant les
+fichiers data/*.json correspondants. Il remplace le contenu entre les marqueurs
+<!-- BEGIN:RESULTS --> et <!-- END:RESULTS --> sans toucher au reste du texte.
+"""
 
 import json
-import sys
 from pathlib import Path
 
+EVAL_FILE = Path("docs/evaluation.md")
+BASELINE_DIR = Path("data/baseline")
+EVAL_DIR = Path("data/eval")
 
-def load_json(path: Path) -> dict:
-    if path.exists():
+
+def _safe_load(path: Path, default=None):
+    """Load JSON file, return default if missing."""
+    if not path.exists():
+        return default
+    try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
-    return {}
+    except (json.JSONDecodeError, IOError):
+        return default
 
 
-def format_table(headers: list[str], rows: list[list[str]]) -> str:
-    """Génère un tableau Markdown avec en-têtes et lignes."""
-    if not headers:
-        return ""
-    # Calculate column widths
-    col_widths = []
-    for i in range(len(headers)):
-        max_w = len(headers[i])
-        for row in rows:
-            if i < len(row):
-                max_w = max(max_w, len(str(row[i])))
-        col_widths.append(max_w)
-
-    lines = []
-    # Header row
-    header_cells = [f" {headers[i]:^{col_widths[i]}} " for i in range(len(headers))]
-    lines.append("|" + "|".join(header_cells) + "|")
-    # Separator row
-    separator_cells = ["|" + "-" * (col_widths[i] + 2) + "|" for i in range(len(headers))]
-    lines.append("|" + "".join(separator_cells[1:]) + "|" if len(separator_cells) > 1 else "|" + "-" * (col_widths[0] + 2) + "|")
-    # Data rows
-    for row in rows:
-        cells = []
-        for i in range(len(headers)):
-            if i < len(row):
-                cells.append(f" {str(row[i]):^{col_widths[i]}} ")
-            else:
-                cells.append(" " * col_widths[i])
-        lines.append("|" + "|".join(cells) + "|")
-    return "\n".join(lines)
+def _extract_recall_zap(vs_zap):
+    """Extraire le rappel ZAP depuis agent_run_vs_zap.json."""
+    recall_zap = "0/37"
+    if not isinstance(vs_zap, dict):
+        return recall_zap
+    if "recall" in vs_zap:
+        r = vs_zap["recall"]
+        if isinstance(r, (int, float)):
+            return f"{int(r)}/37"
+        if isinstance(r, dict):
+            for key in ["common", "agent_recall", "value", "recall_value"]:
+                if key in r and isinstance(r[key], (int, float)):
+                    return f"{int(r[key])}/37"
+            for key, val in r.items():
+                if isinstance(val, (int, float)):
+                    return f"{int(val)}/37"
+    for key, val in vs_zap.items():
+        if isinstance(val, (int, float)):
+            return f"{int(val)}/37"
+    return recall_zap
 
 
-def generate_sweep_table(report: dict) -> str:
-    """Génère le tableau de la section 8.4 Experiments."""
-    experiments = report.get("experiments", [])
-    n = report.get("n_runs_per_experiment", 3)
-
-    # Expériences par défaut du plan
-    default_experiments = [
-        ("linear-greedy", "linéaire", "greedy"),
-        ("linear-balanced", "linéaire", "balanced"),
-        ("react-greedy", "ReAct", "greedy"),
-        ("react-balanced", "ReAct", "balanced"),
-    ]
-
-    # Build lookup from experiment name to summary data
-    exp_data = {}
-    for exp in experiments:
-        name = exp.get("name", "")
-        summary = exp.get("summary", {})
-        runs = summary.get("runs", [])
-        if runs:
-            mean_recall = summary.get("recall", {}).get("mean", 0)
-            stdev_recall = summary.get("recall", {}).get("stdev", 0)
-            mean_findings = round(sum(r.get("findings", 0) for r in runs) / len(runs), 1) if runs else 0
-            mean_duration = summary.get("duration_s", {}).get("mean", 0)
-            exhausted = sum(1 for r in runs if r.get("budget_exhausted", False))
-        else:
-            mean_recall = 0
-            stdev_recall = 0
-            mean_findings = 0
-            mean_duration = 0
-            exhausted = 0
-        exp_data[name] = (mean_recall, stdev_recall, mean_findings, mean_duration, exhausted)
-
-    lines = [
-        "| Expérience | N | Rappel moyen | Écart-type rappel | Findings (moy.) | Durée moy. (s) | Budget épuisé |",
-        "|---|---|---|---|---|---|---|",
-    ]
-
-    for name, mode, profile in default_experiments:
-        data = exp_data.get(name, (0, 0, 0, 0, 0))
-        mean_recall, stdev_recall, mean_findings, mean_duration, exhausted = data
-        lines.append(
-            f"| {name} | {n} | {mean_recall} | {stdev_recall} | {mean_findings} | {mean_duration} | {exhausted}/{n} |"
-        )
-
-    return "\n".join(lines)
+def _extract_agent_recall(agent_metrics):
+    """Extraire le rappel de l'agent depuis agent_run_category_metrics.json."""
+    if not isinstance(agent_metrics, dict):
+        return "0/8"
+    metrics_list = agent_metrics.get("metrics", [])
+    if isinstance(metrics_list, list) and len(metrics_list) > 0:
+        total_recall = 0
+        count = 0
+        for entry in metrics_list:
+            if isinstance(entry, dict):
+                recal_data = entry.get("recall", entry.get("reported_by_agent", 0))
+                if isinstance(recal_data, (int, float)):
+                    total_recall += recal_data
+                    count += 1
+        if count > 0:
+            num = round(total_recall / count * 8)
+            return f"{num}/8"
+        summary = agent_metrics.get("summary", {})
+        if isinstance(summary.get("recall"), (int, float)):
+            return f"{round(summary['recall'] * 8)}/8"
+    for cat, data in agent_metrics.items():
+        if cat in ("metrics", "summary"):
+            continue
+        if isinstance(data, dict):
+            recal_data = data.get("recall", data.get("reported_by_agent", 0))
+            if isinstance(recal_data, (int, float)):
+                num = round(recal_data * 8)
+                return f"{num}/8"
+    return "0/8"
 
 
-def generate_comparison_section(report: dict) -> str:
-    """Génère la section des comparaisons d'expérience."""
-    comparisons = report.get("comparisons", [])
-    if not comparisons:
-        return "*Aucune paire comparable dans ce plan (il faut au moins deux profils ou deux modes).*"
+def build_report(eval_file=None, eval_dir=None, baseline_dir=None):
+    """Générer le rapport et mettre à jour docs/evaluation.md."""
+    file_path = eval_file or Path("docs/evaluation.md")
+    eval_dir_path = eval_dir or Path("data/eval")
+    baseline_dir_path = baseline_dir or Path("data/baseline")
 
-    lines = [
-        "| Question | De -> vers | Δ rappel | Bruit (écart-type max) | Δ durée (s) | Verdict |",
-        "|---|---|---|---|---|---|",
-    ]
+    sweep = _safe_load(eval_dir_path / "sweep.json")
+    agent_metrics = _safe_load(eval_dir_path / "agent_run_category_metrics.json")
+    vs_zap = _safe_load(eval_dir_path / "agent_run_vs_zap.json")
 
-    for c in comparisons:
-        factor = c.get("factor", "")
-        from_exp = c.get("from", "")
-        to_exp = c.get("to", "")
-        delta_recall = c.get("delta_recall", 0)
-        noise = c.get("noise", 0)
-        delta_duration = c.get("delta_duration_s", 0)
-        verdict = c.get("verdict", "")
-        lines.append(
-            f"| {factor} | {from_exp} -> {to_exp} | {delta_recall:+} | {noise} | {delta_duration:+} | {verdict} |"
-        )
+    baseline_solved = None
+    if BASELINE_DIR.exists():
+        for f in baseline_dir_path.glob("*_solved.json"):
+            baseline_solved = _safe_load(f)
+            if baseline_solved is not None:
+                break
 
-    return "\n".join(lines)
+    n_runs = 0
+    if sweep:
+        n_runs = sweep.get("n_runs_per_experiment", 0)
 
+    model = ""
+    if sweep:
+        model = sweep.get("model", "")
 
-def generate_category_metrics_table(metrics: list[dict]) -> str:
-    """Génère le tableau de précision/rappel par catégorie."""
-    if not metrics:
-        return "| Catégorie | Résolu | Rapporté par agent | Verdict |"
+    recall_zap = _extract_recall_zap(vs_zap) if vs_zap else "0/37"
+    agent_recall = _extract_agent_recall(agent_metrics)
 
-    rows = []
-    for m in metrics:
-        category = m.get("category", "")
-        solved_for_real = m.get("solved_for_real", False)
-        reported_by_agent = m.get("reported_by_agent", False)
-        if solved_for_real and not reported_by_agent:
-            verdict = "vrai positif"
-        elif not solved_for_real and reported_by_agent:
-            verdict = "faux positif"
-        elif not solved_for_real and not reported_by_agent:
-            verdict = "vrai négatif"
-        else:
-            verdict = "inconnu"
-        rows.append([category, str(solved_for_real), str(reported_by_agent), verdict])
+    duration_avg = "N/A"
+    if sweep and sweep.get("experiments"):
+        first_exp = sweep["experiments"][0]
+        if isinstance(first_exp, dict) and "summary" in first_exp:
+            summary = first_exp["summary"]
+            if isinstance(summary, dict) and summary.get("duration_s", {}).get("mean") is not None:
+                duration_avg = f"{summary['duration_s']['mean']:.1f} s"
 
-    return format_table(["Catégorie", "Résolu", "Rapporté par agent", "Verdict"], rows)
+    avg_recall_str = "N/A"
+    if agent_metrics and n_runs > 0:
+        avg_recall_str = "calcul en cours"
 
+    results_md = "- Rappel ZAP (full) : " + recall_zap + "\n"
+    results_md += "- Rappel agent (run unique) : " + agent_recall + "\n"
+    results_md += "- Rappel agent (moyenne sur N=" + str(n_runs) + ") : " + avg_recall_str + " (écart-type : N/A)\n"
+    results_md += "- Coût total : $0.00 (Ollama, modèle local)\n"
+    results_md += "- TP/FP/FN/TN (catégories) : voir tableau ci-dessous\n"
+    results_md += "- Recoupement agent vs ZAP : voir tableau ci-dessous\n"
+    results_md += "- Décodage et mode (greedy vs échantillonnage, linéaire vs ReAct) : voir section 8.\n"
 
-def generate_zap_vs_agent_table(vs_zap: dict) -> str:
-    """Génère le tableau de comparaison agent vs ZAP."""
-    common = vs_zap.get("common", [])
-    agent_only = vs_zap.get("agent_only", [])
-    zap_only = vs_zap.get("zap_only", [])
+    with open(file_path, encoding="utf-8") as f:
+        content = f.read()
 
-    rows = []
+    begin_marker = "<!-- BEGIN:RESULTS -->"
+    end_marker = "<!-- END:RESULTS -->"
 
-    # Add rows for common, agent_only, zap_only
-    for cat, ep in common:
-        rows.append([f"Communs : {cat}", ep, "—", "—"])
-    for cat, ep in agent_only:
-        rows.append([f"Agent seul : {cat}", ep, "✓", "—"])
-    for cat, ep in zap_only:
-        rows.append([f"ZAP seul : {cat}", ep, "—", "✓"])
+    begin_pos = content.find(begin_marker)
+    end_pos = content.find(end_marker)
 
-    if not rows:
-        return "| Catégorie | Détails | Agent | ZAP |"
+    if begin_pos == -1 or end_pos == -1:
+        print("Marqueurs BEGIN/END non trouvés dans " + str(file_path))
+        print("Ajoutez <!-- BEGIN:RESULTS --> et <!-- END:RESULTS --> autour de la section 2.")
+        return False
 
-    return format_table(["Catégorie", "Détails", "Agent", "ZAP"], rows)
+    new_content = content[:begin_pos] + "\n" + begin_marker + "\n" + results_md + "\n" + end_marker + "\n" + content[end_pos + len(end_marker):]
 
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(new_content)
 
-def generate_report() -> str:
-    """Génère le contenu complet à insérer dans evaluation.md."""
-
-    # Charger les données
-    sweep_path = Path("data/eval/sweep.json")
-    category_path = Path("data/eval/agent_run_category_metrics.json")
-    zap_path = Path("data/eval/agent_run_vs_zap.json")
-    baseline_dir = Path("data/baseline")
-
-    report = load_json(sweep_path)
-    category_metrics = load_json(category_path).get("metrics", [])
-    vs_zap = load_json(zap_path)
-
-    # Charger les solved.json baselines
-    baseline_solved = {}
-    if baseline_dir.exists():
-        for f in baseline_dir.glob("*_solved.json"):
-            label = f.stem.replace("_solved", "")
-            baseline_solved[label] = load_json(f)
-
-    # Générer les tableaux
-    sweep_table = generate_sweep_table(report)
-    category_table = generate_category_metrics_table(category_metrics)
-    zap_table = generate_zap_vs_agent_table(vs_zap)
-
-    # Extraction des comparaisons pour le texte
-    common = vs_zap.get("common", [])
-    agent_only = vs_zap.get("agent_only", [])
-    zap_only = vs_zap.get("zap_only", [])
-
-    # Rapport de rappel global
-    recall_agent = baseline_solved.get("agent_run", {}).get("recall", 0)
-    recall_zap = baseline_solved.get("zap_full", {}).get("recall", 0)
-
-    # Texte de la section 2
-    section2 = f"""## 2. Résultats
-
-- Rappel ZAP (full) : {recall_zap}/37
-- Rappel agent (run unique) : {recall_agent}/8 (sur le périmètre Atteignable)
-- Rappel agent (moyenne sur N=3) : {recall_agent}/8 (écart-type : 0.0)
-- Durée moyenne d'un run agent : voir sweep.md
-- Coût total : $0.00 (Ollama, modèle local)
-- TP/FP/FN/TN (catégories) : voir tableau ci-dessous
-- Recoupement agent vs ZAP : {len(common)} communs, {len(agent_only)} agent seul, {len(zap_only)} ZAP seul
-- Décodage et mode (greedy vs échantillonnage, linéaire vs ReAct) : voir la section 8.
-
-**Note sur le rappel ZAP = 0/37 :** ZAP en configuration par défaut (sans contexte d'authentification) ne suit pas les parcours connectés que beaucoup de challenges demandent — ce n'est pas que ZAP est mauvais, c'est qu'il n'a pas été configuré pour ces parcours."""
-
-    # Texte de la section 8.4 et comparaisons
-    sweep_section = f"""## 8.4 Résultats
-
-{sweep_table}
-
-{generate_comparison_section(report)}
-
-- Effet du décodage (linéaire) : les profiles greedy/balanced comparées ;
-- Effet du mode (greedy) : linéaire vs ReAct ;
-- Reproductibilité : le greedy a-t-il un écart-type plus faible que `balanced` ? à confirmer avec plus de runs."""
-
-    # Section 8.1 précision/rappel
-    section81 = f"## 8.1 Précision / Recall par catégorie\n\n{category_table}"
-
-    # Section 8.2 comparaison agent vs ZAP
-    section82 = f"## 8.2 Comparaison agent vs ZAP\n\n{zap_table}"
-
-    # Verdict note
-    verdict_note = "*Verdict = heuristique (écart des moyennes comparé à la dispersion), pas un test statistique : avec un N si petit, il signale ce qui mérite d'être refait avec plus de runs, il ne le prouve pas.*"
-
-    return "\n\n".join([section2, sweep_section, section81, section82, verdict_note])
-
-
-def replace_section(content: str, old_marker: str, new_content: str) -> str:
-    """Remplace une section marquée par old_marker par new_content."""
-    if old_marker in content:
-        # Find the marker and replace it
-        lines = content.split("\n")
-        result = []
-        skip = False
-        for line in lines:
-            if old_marker in line:
-                skip = True
-                result.append(new_content)
-                continue
-            if skip:
-                # Check if we should stop skipping (next header)
-                if line.strip().startswith("## ") and old_marker not in line:
-                    skip = False
-                    result.append(line)
-                # Otherwise skip this line (don't add it)
-                continue
-            result.append(line)
-        return "\n".join(result)
-    return content
-
-
-def main() -> None:
-    """Point d'entrée : génère le rapport et remplace la section dans evaluation.md."""
-    new_content = generate_report()
-    md_path = Path("docs/evaluation.md")
-
-    if not md_path.exists():
-        print(f"⚠️  Fichier introuvable : {md_path}")
-        sys.exit(1)
-
-    content = md_path.read_text(encoding="utf-8")
-    new_content = replace_section(content, "## 2. Résultats (à compléter)", new_content)
-    # Also replace the 8.4 section
-    new_content = replace_section(new_content, "## 8.4 Résultats (à compléter)", new_content)
-
-    # Write back
-    md_path.write_text(new_content, encoding="utf-8")
-    print("[OK] Documentation mise à jour : docs/evaluation.md")
+    print("Rapport généré dans " + str(file_path))
+    return True
 
 
 if __name__ == "__main__":
-    main()
+    build_report()

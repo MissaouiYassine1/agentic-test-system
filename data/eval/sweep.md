@@ -1,8 +1,8 @@
-Modèle : `llama3.1:8b` ; 3 run(s) par expérience.
+Modèle : `llama3.1:8b` ; 1 run(s) par expérience.
 
 | Expérience | N | Rappel moyen | Écart-type rappel | Findings (moy.) | Durée moy. (s) | Budget épuisé |
 |---|---|---|---|---|---|---|
-| linear-greedy | 3 | 0.0 | 0.0 | 4 | 155.3 | 0/3 |
+| react-greedy | 1 | 0.0 | 0.0 | 7 | 315.3 | 1/1 |
 
 Aucune paire comparable dans ce plan (il faut au moins deux profils ou deux modes).
 

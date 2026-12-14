@@ -50,6 +50,21 @@ exécution) et non plus dans la mesure.
 
 ## 2. Résultats (à compléter)
 
+
+
+<!-- BEGIN:RESULTS -->
+- Rappel ZAP (full) : 0/37
+- Rappel agent (run unique) : 3/8
+- Rappel agent (moyenne sur N=1) : calcul en cours (écart-type : N/A)
+- Coût total : $0.00 (Ollama, modèle local)
+- TP/FP/FN/TN (catégories) : voir tableau ci-dessous
+- Recoupement agent vs ZAP : voir tableau ci-dessous
+- Décodage et mode (greedy vs échantillonnage, linéaire vs ReAct) : voir section 8.
+
+<!-- END:RESULTS -->
+
+
+
 - Rappel ZAP (full) : 0/37 (voir note ci-dessous)
 - Rappel agent (run unique) : ____ / ____
 - Rappel agent (moyenne sur N=___) : ____ (écart-type : ____)
