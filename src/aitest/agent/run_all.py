@@ -30,7 +30,7 @@ MODES = ("linear", "react")
 
 
 def parse_args(argv: list[str]) -> tuple[str, str | None]:
-    """mode (linear|react, défaut linear) et profil de décodage optionnel
+    """mode (linear|react, défaut react) et profil de décodage optionnel
     (greedy|balanced|creative), lus dans l'ordre depuis la ligne de
     commande. Un mode inconnu lève ici une erreur explicite plutôt que de
     tomber plus loin dans un endroit moins clair du code."""
