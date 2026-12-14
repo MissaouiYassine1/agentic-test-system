@@ -14,8 +14,8 @@ from aitest.llm.base import StructuredResponse
 from aitest.llm.factory import create_llm, override_sampling
 
 
-def test_parse_args_defaults_to_linear_with_no_profile():
-    assert parse_args(["run_all"]) == ("linear", None)
+def test_parse_args_defaults_to_react_with_no_profile():
+    assert parse_args(["run_all"]) == ("react", None)
 
 
 def test_parse_args_reads_mode_and_profile():
