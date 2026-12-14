@@ -85,6 +85,29 @@ ou équivalent) à la première itération.
 3. Ajouter une entrée ici avec le `rationale` du changement.
 4. Committer : `feat(prompts): <technique> vN — <résumé du changement>`.
 
+## Historique des prompts pour le plan d'expériences (sujet 6)
+
+### Version courante : v1 (décembre 2026)
+
+- **Contexte** : Migration vers la version cible (sujet 6) : agent ReAct par défaut,
+  évaluation chiffrée, journal de prompts exportable.
+- **Prompts utilisés** :
+  - `TECHNIQUE_PROMPTS` (mode linéaire) : sql_injection v1, broken_access_control v1,
+    broken_authentication v1 — voir `src/aitest/agent/prompts.py`
+  - `REACT_TECHNIQUE_PROMPTS` (mode ReAct) : sql_injection ReAct v1, broken_access_control
+    ReAct v1, broken_authentication ReAct v1 — voir `src/aitest/agent/prompts.py`
+- **Objectif** :	documenter les versions utilisées pour le plan d'expériences
+  linéaire vs ReAct avec profils greedy/balanced, N=3 runs par combinaison.
+- **Lien avec les résultats** : voir `data/eval/sweep.json` et `data/eval/sweep.md` pour
+  les résultats chiffrés de chaque combinaison.
+
+### Modifications notables pendant la migration
+
+- Mode par défaut changé de `linear` à `react` (step 2.1)
+- Export journal des prompts créé (step 3.1)
+- Journal des appels LLM versionné dans `data/prompts/journal.jsonl` (step 3.2)
+- Générateur de rapport automatiquement rempli dans `docs/evaluation.md` (step 5.1-5.3)
+
 ## Limites connues (à enrichir en phase 11/eval)
 
 - Un seul essai de prompt par technique et par mode pour l'instant : pas

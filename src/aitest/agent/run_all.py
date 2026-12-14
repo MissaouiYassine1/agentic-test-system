@@ -4,9 +4,10 @@ résolus avec l'oracle.
 
 Usage :  python -m aitest.agent.run_all [linear|react] [greedy|balanced|creative]
 
-- mode (défaut linear) : linear = un lot de payloads par technique
-  (loop.py) ; react = observe-pense-agis, un payload à la fois (react.py,
-  phase 10.7), avec ses garde-fous (react_guard.py, phase 10.8).
+- mode (défaut react) : react = observe-pense-agis, un payload à la
+  fois (react.py, phase 10.7), avec ses garde-fous (react_guard.py, phase 10.8) ;
+  linear propose un lot de payloads par technique (loop.py), conservé pour la
+  comparaison.
 - profil (optionnel) : surcharge le décodage pour tout le run, quelles
   que soient les variables LLM_* du .env (voir aitest.llm.base.PROFILES).
   Sans profil, le décodage vient de l'environnement comme avant (phase 3.2).
@@ -29,11 +30,11 @@ MODES = ("linear", "react")
 
 
 def parse_args(argv: list[str]) -> tuple[str, str | None]:
-    """mode (linear|react, défaut linear) et profil de décodage optionnel
+    """mode (linear|react, défaut react) et profil de décodage optionnel
     (greedy|balanced|creative), lus dans l'ordre depuis la ligne de
     commande. Un mode inconnu lève ici une erreur explicite plutôt que de
     tomber plus loin dans un endroit moins clair du code."""
-    mode = argv[1] if len(argv) > 1 else "linear"
+    mode = argv[1] if len(argv) > 1 else "react"
     if mode not in MODES:
         raise ValueError(f"Mode inconnu : {mode!r}. Choix : {', '.join(MODES)}")
     profile = argv[2] if len(argv) > 2 else None

@@ -38,8 +38,8 @@ des vulnérabilités d'API sur une application volontairement vulnérable.
 Vérité terrain : la liste des challenges de Juice Shop (voir phase 1).
 
 ## 6. Livrables
-- [ ] Système sous test validé
-- [ ] Au moins une métrique quantitative
-- [ ] Journal de prompts
-- [ ] Dépôt Git + README reproductible
-- [ ] Présentation et démonstration
+- [x] Système sous test validé (migration effectuée)
+- [x] Au moins une métrique quantitative
+- [x] Journal de prompts (`data/prompts/journal.jsonl`)
+- [x] Dépôt Git + README reproductible
+- [ ] Présentation et démonstration (hors dépôt)
