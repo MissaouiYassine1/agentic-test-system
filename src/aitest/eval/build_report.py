@@ -98,20 +98,18 @@ def build_report(eval_file=None, eval_dir=None, baseline_dir=None):
     if sweep:
         n_runs = sweep.get("n_runs_per_experiment", 0)
 
-    model = ""
     if sweep:
-        model = sweep.get("model", "")
+        sweep.get("model", "")
 
     recall_zap = _extract_recall_zap(vs_zap) if vs_zap else "0/37"
     agent_recall = _extract_agent_recall(agent_metrics)
 
-    duration_avg = "N/A"
     if sweep and sweep.get("experiments"):
         first_exp = sweep["experiments"][0]
         if isinstance(first_exp, dict) and "summary" in first_exp:
             summary = first_exp["summary"]
             if isinstance(summary, dict) and summary.get("duration_s", {}).get("mean") is not None:
-                duration_avg = f"{summary['duration_s']['mean']:.1f} s"
+                f"{summary['duration_s']['mean']:.1f} s"
 
     avg_recall_str = "N/A"
     if agent_metrics and n_runs > 0:
