@@ -1,11 +1,7 @@
 """Test for the build_report script."""
 
 import json
-import os
-import tempfile
 from pathlib import Path
-
-import pytest
 
 
 def _write_json(path: Path, data: dict):
