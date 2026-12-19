@@ -4,8 +4,6 @@ import json
 import os
 import tempfile
 
-import pytest
-
 
 def _read_journal(path: str) -> list[dict]:
     """Read a JSONL file and return list of dicts."""
@@ -89,9 +87,8 @@ def test_export_keeps_required_fields():
 
 def test_export_missing_input():
     """Test that export handles missing input gracefully."""
-    from aitest.eval.export_prompt_journal import main
-
     import aitest.eval.export_prompt_journal as mod
+    from aitest.eval.export_prompt_journal import main
     orig_input = mod.INPUT_FILE
 
     try:
