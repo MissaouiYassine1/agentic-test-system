@@ -1,6 +1,6 @@
 {
   "run_id": "agent_repro_1",
-  "mode": "linear",
+  "mode": "react",
   "model": "llama3.1:8b",
   "provider": "ollama",
   "sampling": {
